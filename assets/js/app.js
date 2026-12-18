@@ -385,14 +385,15 @@
         const emptyEl = document.getElementById('mcColEmpty');
         const chipsEl = document.getElementById('mcActiveChips');
 
-        let activeCollection = layout.dataset.initCollection || '';
+        const params = new URLSearchParams(window.location.search);
+        let activeCollection = layout.dataset.initCollection || params.get('collection') || '';
 
         // Pre-check checkboxes matching URL parameters
         const initPairs = [
-            ['category', layout.dataset.initCategory],
-            ['occasion', layout.dataset.initOccasion],
-            ['fabric', layout.dataset.initFabric],
-            ['tag', layout.dataset.initTag],
+            ['category', layout.dataset.initCategory || params.get('category')],
+            ['occasion', layout.dataset.initOccasion || params.get('occasion')],
+            ['fabric', layout.dataset.initFabric || params.get('fabric')],
+            ['tag', layout.dataset.initTag || params.get('tag')],
         ];
         initPairs.forEach(([facet, val]) => {
             if (!val) return;
@@ -402,6 +403,11 @@
                 }
             });
         });
+
+        const initSort = params.get('sort');
+        if (initSort && sortSelect && Array.from(sortSelect.options).some(o => o.value === initSort)) {
+            sortSelect.value = initSort;
+        }
 
         function applyFilters() {
             const facets = { category: [], occasion: [], fabric: [], tag: [] };
