@@ -364,6 +364,29 @@ p {
     flex-shrink: 0;
 }
 
+.mc-brand__logo {
+    display: block;
+    height: 60px;
+    width: auto;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+
+.mc-brand--drawer .mc-brand__logo {
+    height: 46px;
+}
+
+.mc-brand--light {
+    background: var(--bg, #FAF7F2);
+    padding: 8px 14px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+}
+
+.mc-brand--light .mc-brand__logo {
+    height: 54px;
+}
+
 .mc-brand__crest {
     color: var(--gold);
     font-size: 1.35rem;
@@ -3105,6 +3128,9 @@ p {
     }
     .mc-hero__stats {
         gap: 20px;
+    }
+    .mc-brand__logo {
+        height: 46px;
     }
     .mc-brand__name {
         font-size: 1.38rem;

@@ -57,11 +57,7 @@ $bodyClass = $bodyClass ?? '';
 
         <!-- Brand Wordmark -->
         <a href="index.php" class="mc-brand" aria-label="<?= e(SITE_NAME) ?> Home">
-            <span class="mc-brand__crest" aria-hidden="true">❖</span>
-            <span class="mc-brand__text">
-                <span class="mc-brand__name">Maharani</span>
-                <span class="mc-brand__sub">Collections</span>
-            </span>
+            <img src="assets/images/logo-maharani.png" alt="<?= e(SITE_NAME) ?> By Pinal Patel" class="mc-brand__logo" width="302" height="113">
         </a>
 
         <!-- Desktop Navigation & Mega-Menu -->
@@ -173,7 +169,9 @@ $bodyClass = $bodyClass ?? '';
 <!-- Mobile Navigation Drawer -->
 <aside class="mc-drawer mc-drawer--left" id="mcMobileDrawer" aria-hidden="true">
     <div class="mc-drawer__head">
-        <span class="mc-brand__name">Maharani</span>
+        <a href="index.php" class="mc-brand mc-brand--drawer" aria-label="<?= e(SITE_NAME) ?> Home">
+            <img src="assets/images/logo-maharani.png" alt="<?= e(SITE_NAME) ?> By Pinal Patel" class="mc-brand__logo" width="302" height="113">
+        </a>
         <button type="button" class="mc-icon-btn" data-close-drawer="mcMobileDrawer" aria-label="Close menu">✕</button>
     </div>
     <div class="mc-drawer__body">

@@ -31,12 +31,8 @@
     <div class="mc-container">
         <div class="mc-footer__top">
             <div class="mc-footer__brand-col">
-                <a href="index.php" class="mc-brand mc-brand--light">
-                    <span class="mc-brand__crest" aria-hidden="true">❖</span>
-                    <span class="mc-brand__text">
-                        <span class="mc-brand__name">Maharani</span>
-                        <span class="mc-brand__sub">Collections</span>
-                    </span>
+                <a href="index.php" class="mc-brand mc-brand--light" aria-label="<?= e(SITE_NAME) ?> Home">
+                    <img src="assets/images/logo-maharani.png" alt="<?= e(SITE_NAME) ?> By Pinal Patel" class="mc-brand__logo" width="302" height="113">
                 </a>
                 <p class="mc-footer__desc">
                     Celebrating the poetry of Indian textiles for contemporary wardrobes worldwide. Heritage silks, bridal zardozi, and modern silhouettes curated with quiet refinement.
