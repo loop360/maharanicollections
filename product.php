@@ -156,6 +156,37 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </section>
 
+<!-- Matching Accessories (Cross-Selling: Jewellery & Bags) -->
+<?php
+$matchingAccessories = array_values(array_filter(
+    $PRODUCTS,
+    fn($p) => $p['id'] !== $product['id'] && (
+        in_array($p['category'], ['jewellery', 'bags', 'accessories'], true)
+        || in_array('jewellery', $p['alt_categories'] ?? [], true)
+        || in_array('bags', $p['alt_categories'] ?? [], true)
+    )
+));
+$matchingAccessories = array_slice($matchingAccessories, 0, 4);
+?>
+<?php if (!empty($matchingAccessories)): ?>
+<section class="mc-section">
+    <div class="mc-container">
+        <?= render_section_header(
+            'Matching Accessories',
+            'Frequently Bought Together',
+            'Pair this look with handcrafted Kundan jewellery, jhumkas, and embroidered potli bags.',
+            'Shop Jewellery & Bags',
+            'collection.php?category=jewellery'
+        ) ?>
+        <div class="mc-product-grid">
+            <?php foreach ($matchingAccessories as $acc): ?>
+                <?= render_product_card($acc) ?>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
 <!-- Related / Complete the Look -->
 <section class="mc-section mc-section--ivory">
     <div class="mc-container">

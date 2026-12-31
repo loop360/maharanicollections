@@ -6,7 +6,9 @@ INSERT OR IGNORE INTO mega_menus (slug, label, url, promo_eyebrow, promo_title, 
 ('women',  'WOMEN',  'collection.php',                    'Festive & Bridal 2026', 'Timeless Weaves, Modern Grace',   'Express US dispatch on Ready-to-Ship sarees, Anarkalis, and mirror-work edits.',  'Shop Women’s Edit', 'collection.php',                   'assets/images/prod-saree-kanjivaram.jpg', 'New Season', 1, 1),
 ('men',    'MEN',    'collection.php?category=mens',      'Groomsmen & Hosts',     'Regal Ivory & Raw Silk',          'Tailored Nehru jackets, kurtas, and festive sets crafted for sangeet nights.',    'Shop Menswear',     'collection.php?category=mens',     'assets/images/prod-mens.jpg',             '48h Ship',   2, 1),
 ('luxe',   'LUXE',   'collection.php?collection=aara',    'The AARA Capsule',      'Luminous Tissue & Cape Couture',  'Pre-draped sarees, scalloped organzas, and hand-beaded cocktail silhouettes.',    'Explore AARA Luxe', 'collection.php?collection=aara',   'assets/images/prod-indowestern.jpg',      'Signature',  3, 1),
-('bridal', 'BRIDAL', 'collection.php?collection=bridal',  'Royal Bridal Atelier',  'Heirloom Zardozi & Velvet',       'Complimentary video sizing consultation with our senior bridal stylists.',        'Explore Bridal',    'collection.php?collection=bridal', 'assets/images/hero-bridal.jpg',           'Heirloom',   4, 1);
+('bridal', 'BRIDAL', 'collection.php?collection=bridal',  'Royal Bridal Atelier',  'Heirloom Zardozi & Velvet',       'Complimentary video sizing consultation with our senior bridal stylists.',        'Explore Bridal',    'collection.php?collection=bridal', 'assets/images/hero-bridal.jpg',           'Heirloom',   4, 1),
+('jewellery', 'JEWELLERY', 'collection.php?category=jewellery', 'Heirloom Jewels', 'Kundan, Polki & Temple Sets', 'Hand-set bridal chokers, jhumkas, and festive pieces starting under $99.', 'Shop Jewellery', 'collection.php?category=jewellery', 'assets/images/prod-jewellery.jpg', 'Under $99', 5, 1),
+('bags',      'BAGS',      'collection.php?category=bags',      'Artisan Accessories', 'Bridal Clutches & Potlis', 'Hand-embroidered potli bags, box clutches, and evening bags for every look.', 'Shop Bags', 'collection.php?category=bags', 'assets/images/prod-jewellery.jpg', 'Trending', 6, 1);
 
 -- WOMEN: 8 organized sections
 INSERT OR IGNORE INTO mega_menu_sections (menu_slug, slug, name, section_type, column_index, sort_order, is_active) VALUES
@@ -170,6 +172,56 @@ INSERT OR IGNORE INTO mega_menu_links (section_slug, label, url, image, color_he
 ('bridal-shopper', 'Bride',         'collection.php?shopper=bride',         '', '', '', 1, 1),
 ('bridal-shopper', 'Bridesmaid',    'collection.php?shopper=bridesmaid',    '', '', '', 2, 1),
 ('bridal-shopper', 'Wedding Guest', 'collection.php?shopper=wedding-guest', '', '', '', 3, 1);
+
+-- JEWELLERY Sections
+INSERT OR IGNORE INTO mega_menu_sections (menu_slug, slug, name, section_type, column_index, sort_order, is_active) VALUES
+('jewellery', 'jewellery-category',    'Category',             'list', 1, 1, 1),
+('jewellery', 'jewellery-style',       'Craft & Style',        'list', 2, 2, 1),
+('jewellery', 'jewellery-collections', 'Featured Collections', 'collections', 3, 3, 1);
+
+INSERT OR IGNORE INTO mega_menu_links (section_slug, label, url, image, color_hex, badge, sort_order, is_active) VALUES
+('jewellery-category', 'Bridal Jewellery Sets', 'collection.php?category=jewellery&subcategory=bridal-jewellery-sets', '', '', '', 1, 1),
+('jewellery-category', 'Necklace Sets',         'collection.php?category=jewellery&subcategory=necklace-sets',         '', '', '', 2, 1),
+('jewellery-category', 'Earrings',              'collection.php?category=jewellery&subcategory=earrings',              '', '', '', 3, 1),
+('jewellery-category', 'Jhumkas',               'collection.php?category=jewellery&subcategory=jhumkas',               '', '', '', 4, 1),
+('jewellery-category', 'Maang Tikka',           'collection.php?category=jewellery&subcategory=maang-tikka',           '', '', '', 5, 1),
+('jewellery-category', 'Matha Patti',           'collection.php?category=jewellery&subcategory=matha-patti',           '', '', '', 6, 1),
+('jewellery-category', 'Bangles & Bracelets',   'collection.php?category=jewellery&subcategory=bangles-bracelets',     '', '', '', 7, 1),
+('jewellery-category', 'Rings',                 'collection.php?category=jewellery&subcategory=rings',                 '', '', '', 8, 1),
+('jewellery-style',    'Kundan Jewellery',      'collection.php?category=jewellery&subcategory=kundan-jewellery',      '', '', '', 1, 1),
+('jewellery-style',    'Polki Jewellery',       'collection.php?category=jewellery&subcategory=polki-jewellery',       '', '', '', 2, 1),
+('jewellery-style',    'Temple Jewellery',      'collection.php?category=jewellery&subcategory=temple-jewellery',      '', '', '', 3, 1),
+('jewellery-style',    'Oxidised Jewellery',    'collection.php?category=jewellery&subcategory=oxidised-jewellery',    '', '', '', 4, 1),
+('jewellery-style',    'American Diamond',      'collection.php?category=jewellery&subcategory=american-diamond',      '', '', '', 5, 1),
+('jewellery-style',    'Choker Sets',           'collection.php?category=jewellery&subcategory=choker-sets',           '', '', '', 6, 1),
+('jewellery-collections', 'Jewellery Under $99','collection.php?category=jewellery&max_price=99',                      '', '', 'value', 1, 1),
+('jewellery-collections', 'Bridal Jewellery',   'collection.php?category=jewellery&occasion=Bridal',                   '', '', '', 2, 1),
+('jewellery-collections', 'Festive Jewellery',  'collection.php?category=jewellery&occasion=Festive',                  '', '', '', 3, 1),
+('jewellery-collections', 'Gift Collection',    'collection.php?category=jewellery&tag=Gift+Boxed',                    '', '', 'hot', 4, 1);
+
+-- BAGS Sections
+INSERT OR IGNORE INTO mega_menu_sections (menu_slug, slug, name, section_type, column_index, sort_order, is_active) VALUES
+('bags', 'bags-category',    'Category',             'list', 1, 1, 1),
+('bags', 'bags-style',       'More Styles',          'list', 2, 2, 1),
+('bags', 'bags-collections', 'Featured Collections', 'collections', 3, 3, 1);
+
+INSERT OR IGNORE INTO mega_menu_links (section_slug, label, url, image, color_hex, badge, sort_order, is_active) VALUES
+('bags-category', 'Bridal Clutches',          'collection.php?category=bags&subcategory=bridal-clutches',          '', '', '', 1, 1),
+('bags-category', 'Potli Bags',               'collection.php?category=bags&subcategory=potli-bags',               '', '', '', 2, 1),
+('bags-category', 'Embroidered Bags',         'collection.php?category=bags&subcategory=embroidered-bags',         '', '', '', 3, 1),
+('bags-category', 'Designer Handbags',        'collection.php?category=bags&subcategory=designer-handbags',        '', '', '', 4, 1),
+('bags-category', 'Sling Bags',               'collection.php?category=bags&subcategory=sling-bags',               '', '', '', 5, 1),
+('bags-category', 'Shoulder Bags',            'collection.php?category=bags&subcategory=shoulder-bags',            '', '', '', 6, 1),
+('bags-style',    'Tote Bags',                'collection.php?category=bags&subcategory=tote-bags',                '', '', '', 1, 1),
+('bags-style',    'Evening Bags',             'collection.php?category=bags&subcategory=evening-bags',             '', '', '', 2, 1),
+('bags-style',    'Party Wear Bags',          'collection.php?category=bags&subcategory=party-wear-bags',          '', '', '', 3, 1),
+('bags-style',    'Box Clutches',             'collection.php?category=bags&subcategory=box-clutches',             '', '', '', 4, 1),
+('bags-style',    'Beaded Bags',              'collection.php?category=bags&subcategory=beaded-bags',              '', '', '', 5, 1),
+('bags-style',    'Traditional Ethnic Bags',  'collection.php?category=bags&subcategory=traditional-ethnic-bags',  '', '', '', 6, 1),
+('bags-collections', 'Bags Under $99',        'collection.php?category=bags&max_price=99',                          '', '', 'value', 1, 1),
+('bags-collections', 'Bridal Bags Collection','collection.php?category=bags&occasion=Bridal',                       '', '', '', 2, 1),
+('bags-collections', 'Ethnic Potli Collection','collection.php?category=bags&subcategory=potli-bags',              '', '', 'hot', 3, 1),
+('bags-collections', 'Luxury Bags',           'collection.php?category=bags&min_price=99',                          '', '', '', 4, 1);
 
 -- Featured Products pinned inside each mega menu
 INSERT OR IGNORE INTO mega_menu_products (menu_slug, product_id, sort_order, is_active) VALUES
