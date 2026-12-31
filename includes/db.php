@@ -71,9 +71,10 @@ function mc_get_db(): ?PDO
         if ($needsSeed) {
             mc_seed_sqlite($pdo);
         } else {
-            // Ensure schema exists even if an empty sqlite file was present
+            // Ensure both legacy Women nav and advanced mega menu tables exist
             $tableCheck = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name='nav_groups'")->fetchColumn();
-            if (!$tableCheck) {
+            $megaCheck = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name='mega_menus'")->fetchColumn();
+            if (!$tableCheck || !$megaCheck) {
                 mc_seed_sqlite($pdo);
             }
         }
@@ -89,15 +90,292 @@ function mc_get_db(): ?PDO
 function mc_seed_sqlite(PDO $pdo): void
 {
     $dbDir = dirname(__DIR__) . '/database';
-    $schemaSql = @file_get_contents($dbDir . '/schema.sql');
-    $seedSql = @file_get_contents($dbDir . '/seed.sql');
+    foreach (['schema.sql', 'seed.sql', 'mega-menu-seed.sql'] as $file) {
+        $sql = @file_get_contents($dbDir . '/' . $file);
+        if ($sql !== false && trim($sql) !== '') {
+            $pdo->exec($sql);
+        }
+    }
+}
 
-    if ($schemaSql !== false) {
-        $pdo->exec($schemaSql);
+function mc_slugify(string $text): string
+{
+    $slug = strtolower(trim($text));
+    $slug = preg_replace('/[^a-z0-9]+/', '-', $slug) ?? '';
+    return trim($slug, '-') ?: 'item-' . time();
+}
+
+/**
+ * Load all advanced mega menus with organized sections, links, promo banner,
+ * and pinned featured product IDs.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function mc_get_advanced_mega_menus(bool $includeInactive = false): array
+{
+    $pdo = mc_get_db();
+    if (!$pdo) {
+        return [];
     }
-    if ($seedSql !== false) {
-        $pdo->exec($seedSql);
+
+    try {
+        $activeSql = $includeInactive ? '' : 'WHERE is_active = 1';
+        $menus = $pdo->query("SELECT * FROM mega_menus {$activeSql} ORDER BY sort_order ASC, id ASC")->fetchAll();
+        $sections = $pdo->query("SELECT * FROM mega_menu_sections {$activeSql} ORDER BY sort_order ASC, id ASC")->fetchAll();
+        $links = $pdo->query("SELECT * FROM mega_menu_links {$activeSql} ORDER BY sort_order ASC, id ASC")->fetchAll();
+        $products = $pdo->query("SELECT * FROM mega_menu_products {$activeSql} ORDER BY sort_order ASC, id ASC")->fetchAll();
+
+        $linksBySection = [];
+        foreach ($links as $link) {
+            $linksBySection[$link['section_slug']][] = [
+                'id' => (int)$link['id'],
+                'section_slug' => $link['section_slug'],
+                'label' => $link['label'],
+                'url' => $link['url'],
+                'image' => $link['image'],
+                'color_hex' => $link['color_hex'],
+                'badge' => $link['badge'],
+                'sort_order' => (int)$link['sort_order'],
+                'is_active' => (int)$link['is_active'],
+            ];
+        }
+
+        $sectionsByMenu = [];
+        foreach ($sections as $sec) {
+            $sectionsByMenu[$sec['menu_slug']][] = [
+                'id' => (int)$sec['id'],
+                'menu_slug' => $sec['menu_slug'],
+                'slug' => $sec['slug'],
+                'name' => $sec['name'],
+                'section_type' => $sec['section_type'],
+                'column_index' => (int)$sec['column_index'],
+                'sort_order' => (int)$sec['sort_order'],
+                'is_active' => (int)$sec['is_active'],
+                'links' => $linksBySection[$sec['slug']] ?? [],
+            ];
+        }
+
+        $productsByMenu = [];
+        foreach ($products as $mp) {
+            $productsByMenu[$mp['menu_slug']][] = [
+                'id' => (int)$mp['id'],
+                'menu_slug' => $mp['menu_slug'],
+                'product_id' => $mp['product_id'],
+                'sort_order' => (int)$mp['sort_order'],
+                'is_active' => (int)$mp['is_active'],
+            ];
+        }
+
+        $result = [];
+        foreach ($menus as $m) {
+            $slug = $m['slug'];
+            $result[] = [
+                'id' => (int)$m['id'],
+                'slug' => $slug,
+                'label' => $m['label'],
+                'url' => $m['url'],
+                'sort_order' => (int)$m['sort_order'],
+                'is_active' => (int)$m['is_active'],
+                'promo' => [
+                    'eyebrow' => $m['promo_eyebrow'],
+                    'title' => $m['promo_title'],
+                    'sub' => $m['promo_sub'],
+                    'cta_label' => $m['promo_cta_label'],
+                    'cta_url' => $m['promo_cta_url'],
+                    'image' => $m['promo_image'],
+                    'badge' => $m['promo_badge'],
+                ],
+                'sections' => $sectionsByMenu[$slug] ?? [],
+                'featured_products' => $productsByMenu[$slug] ?? [],
+            ];
+        }
+
+        return $result;
+    } catch (Throwable $e) {
+        error_log('Maharani mega menu query error: ' . $e->getMessage());
+        return [];
     }
+}
+
+/* ---------- Admin CRUD helpers ---------- */
+
+function mc_update_mega_menu(string $slug, array $data): void
+{
+    $pdo = mc_get_db();
+    if (!$pdo) {
+        throw new RuntimeException('Database unavailable.');
+    }
+    $stmt = $pdo->prepare(
+        "UPDATE mega_menus
+         SET label = :label,
+             url = :url,
+             promo_eyebrow = :eyebrow,
+             promo_title = :title,
+             promo_sub = :sub,
+             promo_cta_label = :cta_label,
+             promo_cta_url = :cta_url,
+             promo_image = :image,
+             promo_badge = :badge,
+             sort_order = :sort_order,
+             is_active = :is_active
+         WHERE slug = :slug"
+    );
+    $stmt->execute([
+        ':slug' => $slug,
+        ':label' => trim((string)($data['label'] ?? '')),
+        ':url' => trim((string)($data['url'] ?? 'collection.php')),
+        ':eyebrow' => trim((string)($data['promo_eyebrow'] ?? '')),
+        ':title' => trim((string)($data['promo_title'] ?? '')),
+        ':sub' => trim((string)($data['promo_sub'] ?? '')),
+        ':cta_label' => trim((string)($data['promo_cta_label'] ?? 'Explore Edit')),
+        ':cta_url' => trim((string)($data['promo_cta_url'] ?? 'collection.php')),
+        ':image' => trim((string)($data['promo_image'] ?? 'assets/images/hero-bridal.jpg')),
+        ':badge' => trim((string)($data['promo_badge'] ?? '')),
+        ':sort_order' => (int)($data['sort_order'] ?? 0),
+        ':is_active' => !empty($data['is_active']) ? 1 : 0,
+    ]);
+}
+
+function mc_create_mega_section(array $data): string
+{
+    $pdo = mc_get_db();
+    if (!$pdo) {
+        throw new RuntimeException('Database unavailable.');
+    }
+    $menuSlug = trim((string)($data['menu_slug'] ?? 'women'));
+    $name = trim((string)($data['name'] ?? 'New Section'));
+    $slug = mc_slugify($menuSlug . '-' . ($data['slug'] ?: $name));
+    $stmt = $pdo->prepare(
+        "INSERT INTO mega_menu_sections (menu_slug, slug, name, section_type, column_index, sort_order, is_active)
+         VALUES (:menu_slug, :slug, :name, :section_type, :column_index, :sort_order, :is_active)"
+    );
+    $stmt->execute([
+        ':menu_slug' => $menuSlug,
+        ':slug' => $slug,
+        ':name' => $name,
+        ':section_type' => trim((string)($data['section_type'] ?? 'list')),
+        ':column_index' => (int)($data['column_index'] ?? 1),
+        ':sort_order' => (int)($data['sort_order'] ?? 10),
+        ':is_active' => !empty($data['is_active']) ? 1 : 0,
+    ]);
+    return $slug;
+}
+
+function mc_update_mega_section(int $id, array $data): void
+{
+    $pdo = mc_get_db();
+    if (!$pdo) {
+        throw new RuntimeException('Database unavailable.');
+    }
+    $stmt = $pdo->prepare(
+        "UPDATE mega_menu_sections
+         SET name = :name, section_type = :section_type, column_index = :column_index,
+             sort_order = :sort_order, is_active = :is_active
+         WHERE id = :id"
+    );
+    $stmt->execute([
+        ':id' => $id,
+        ':name' => trim((string)($data['name'] ?? '')),
+        ':section_type' => trim((string)($data['section_type'] ?? 'list')),
+        ':column_index' => (int)($data['column_index'] ?? 1),
+        ':sort_order' => (int)($data['sort_order'] ?? 0),
+        ':is_active' => !empty($data['is_active']) ? 1 : 0,
+    ]);
+}
+
+function mc_delete_mega_section(int $id): void
+{
+    $pdo = mc_get_db();
+    if (!$pdo) {
+        throw new RuntimeException('Database unavailable.');
+    }
+    $stmt = $pdo->prepare('DELETE FROM mega_menu_sections WHERE id = :id');
+    $stmt->execute([':id' => $id]);
+}
+
+function mc_create_mega_link(array $data): void
+{
+    $pdo = mc_get_db();
+    if (!$pdo) {
+        throw new RuntimeException('Database unavailable.');
+    }
+    $stmt = $pdo->prepare(
+        "INSERT INTO mega_menu_links (section_slug, label, url, image, color_hex, badge, sort_order, is_active)
+         VALUES (:section_slug, :label, :url, :image, :color_hex, :badge, :sort_order, :is_active)"
+    );
+    $stmt->execute([
+        ':section_slug' => trim((string)($data['section_slug'] ?? '')),
+        ':label' => trim((string)($data['label'] ?? '')),
+        ':url' => trim((string)($data['url'] ?? 'collection.php')),
+        ':image' => trim((string)($data['image'] ?? '')),
+        ':color_hex' => trim((string)($data['color_hex'] ?? '')),
+        ':badge' => trim((string)($data['badge'] ?? '')),
+        ':sort_order' => (int)($data['sort_order'] ?? 10),
+        ':is_active' => !empty($data['is_active']) ? 1 : 0,
+    ]);
+}
+
+function mc_update_mega_link(int $id, array $data): void
+{
+    $pdo = mc_get_db();
+    if (!$pdo) {
+        throw new RuntimeException('Database unavailable.');
+    }
+    $stmt = $pdo->prepare(
+        "UPDATE mega_menu_links
+         SET label = :label, url = :url, image = :image, color_hex = :color_hex,
+             badge = :badge, sort_order = :sort_order, is_active = :is_active
+         WHERE id = :id"
+    );
+    $stmt->execute([
+        ':id' => $id,
+        ':label' => trim((string)($data['label'] ?? '')),
+        ':url' => trim((string)($data['url'] ?? 'collection.php')),
+        ':image' => trim((string)($data['image'] ?? '')),
+        ':color_hex' => trim((string)($data['color_hex'] ?? '')),
+        ':badge' => trim((string)($data['badge'] ?? '')),
+        ':sort_order' => (int)($data['sort_order'] ?? 0),
+        ':is_active' => !empty($data['is_active']) ? 1 : 0,
+    ]);
+}
+
+function mc_delete_mega_link(int $id): void
+{
+    $pdo = mc_get_db();
+    if (!$pdo) {
+        throw new RuntimeException('Database unavailable.');
+    }
+    $stmt = $pdo->prepare('DELETE FROM mega_menu_links WHERE id = :id');
+    $stmt->execute([':id' => $id]);
+}
+
+function mc_add_mega_product(string $menuSlug, string $productId, int $sortOrder = 10): void
+{
+    $pdo = mc_get_db();
+    if (!$pdo) {
+        throw new RuntimeException('Database unavailable.');
+    }
+    $driver = strtolower((string)(getenv('MC_DB_DRIVER') ?: 'sqlite'));
+    $sql = $driver === 'mysql'
+        ? "INSERT INTO mega_menu_products (menu_slug, product_id, sort_order, is_active) VALUES (:menu_slug, :product_id, :sort_order, 1)
+           ON DUPLICATE KEY UPDATE sort_order = VALUES(sort_order), is_active = 1"
+        : "INSERT OR REPLACE INTO mega_menu_products (menu_slug, product_id, sort_order, is_active) VALUES (:menu_slug, :product_id, :sort_order, 1)";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        ':menu_slug' => $menuSlug,
+        ':product_id' => $productId,
+        ':sort_order' => $sortOrder,
+    ]);
+}
+
+function mc_delete_mega_product(int $id): void
+{
+    $pdo = mc_get_db();
+    if (!$pdo) {
+        throw new RuntimeException('Database unavailable.');
+    }
+    $stmt = $pdo->prepare('DELETE FROM mega_menu_products WHERE id = :id');
+    $stmt->execute([':id' => $id]);
 }
 
 /**

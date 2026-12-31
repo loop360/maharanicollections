@@ -22,7 +22,15 @@ if (!$pdo) {
 
 $groupCount = (int)$pdo->query('SELECT COUNT(*) FROM nav_groups')->fetchColumn();
 $itemCount = (int)$pdo->query('SELECT COUNT(*) FROM nav_items')->fetchColumn();
+$megaMenusCount = (int)$pdo->query('SELECT COUNT(*) FROM mega_menus')->fetchColumn();
+$megaSectionsCount = (int)$pdo->query('SELECT COUNT(*) FROM mega_menu_sections')->fetchColumn();
+$megaLinksCount = (int)$pdo->query('SELECT COUNT(*) FROM mega_menu_links')->fetchColumn();
+$megaProductsCount = (int)$pdo->query('SELECT COUNT(*) FROM mega_menu_products')->fetchColumn();
 
 echo "Database seeded at {$dbFile}\n";
-echo "  nav_groups: {$groupCount}\n";
-echo "  nav_items:  {$itemCount}\n";
+echo "  nav_groups:         {$groupCount}\n";
+echo "  nav_items:          {$itemCount}\n";
+echo "  mega_menus:         {$megaMenusCount}\n";
+echo "  mega_menu_sections: {$megaSectionsCount}\n";
+echo "  mega_menu_links:    {$megaLinksCount}\n";
+echo "  mega_menu_products: {$megaProductsCount}\n";

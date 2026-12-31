@@ -13,7 +13,9 @@ $initOccasion = $_GET['occasion'] ?? '';
 $initFabric = $_GET['fabric'] ?? '';
 $initColor = $_GET['color'] ?? '';
 $initTag = $_GET['tag'] ?? '';
+$initMinPrice = isset($_GET['min_price']) && is_numeric($_GET['min_price']) ? (int)$_GET['min_price'] : 0;
 $initMaxPrice = isset($_GET['max_price']) && is_numeric($_GET['max_price']) ? (int)$_GET['max_price'] : 0;
+$initShopper = $_GET['shopper'] ?? '';
 $initSale = ($_GET['sale'] ?? '') === '1';
 $initBrowse = $_GET['browse'] ?? '';
 
@@ -56,6 +58,16 @@ if ($initSubcategory && isset($NAV_INDEX['subcategories'][$initSubcategory])) {
 } elseif ($initBrowse === 'budget') {
     $headingTitle = 'Shop by Budget';
     $headingSub = 'Filter handcrafted Indian couture effortlessly across everyday, festive, and bridal price tiers.';
+} elseif ($initShopper) {
+    $shopperLabel = ucwords(str_replace('-', ' ', $initShopper));
+    $headingTitle = 'Shop for ' . $shopperLabel;
+    $headingSub = 'Curated silhouettes tailored specially for ' . strtolower($shopperLabel) . ' styling.';
+} elseif ($initMinPrice > 0 && $initMaxPrice > 0) {
+    $headingTitle = '$' . $initMinPrice . ' – $' . $initMaxPrice;
+    $headingSub = 'Handcrafted Indian couture curated within the $' . $initMinPrice . ' to $' . $initMaxPrice . ' price range.';
+} elseif ($initMinPrice > 0) {
+    $headingTitle = 'Luxury ($' . $initMinPrice . '+)';
+    $headingSub = 'Heirloom bridal and handloom pieces priced at $' . $initMinPrice . ' and above.';
 } elseif ($initTag) {
     $headingTitle = $initTag;
     $headingSub = 'Handpicked pieces tagged "' . $initTag . '" from our seasonal archive.';
@@ -120,6 +132,8 @@ $filterCategories = $ALL_FILTER_CATEGORIES ?? $CATEGORIES;
              data-init-fabric="<?= e($initFabric) ?>"
              data-init-color="<?= e($initColor) ?>"
              data-init-tag="<?= e($initTag) ?>"
+             data-init-shopper="<?= e($initShopper) ?>"
+             data-init-min-price="<?= $initMinPrice > 0 ? $initMinPrice : '' ?>"
              data-init-max-price="<?= $initMaxPrice > 0 ? $initMaxPrice : '' ?>"
              data-init-sale="<?= $initSale ? '1' : '' ?>"
              data-init-browse="<?= e($initBrowse) ?>">

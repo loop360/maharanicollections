@@ -8,62 +8,9 @@ require_once __DIR__ . '/db.php';
 
 $WOMEN_NAV_GROUPS = mc_get_women_nav_groups();
 $NAV_INDEX = mc_build_nav_index($WOMEN_NAV_GROUPS);
+$MEGA_MENUS = mc_get_advanced_mega_menus();
 
-$NAV_MENU = [
-    [
-        'label' => 'WOMEN',
-        'slug' => 'women',
-        'url' => 'collection.php',
-        'layout' => 'women-mega',
-        'featured_image' => 'assets/images/prod-saree-kanjivaram.jpg',
-        'featured_title' => 'Women’s Heritage Edit',
-        'featured_sub' => 'Sarees, Lehengas & Suits',
-        'columns' => $WOMEN_NAV_GROUPS,
-    ],
-    [
-        'label' => 'MEN',
-        'slug' => 'mens',
-        'url' => 'collection.php?category=mens',
-    ],
-    [
-        'label' => 'LUXE',
-        'slug' => 'luxe',
-        'url' => 'collection.php?collection=aara',
-        'featured_image' => 'assets/images/prod-indowestern.jpg',
-        'featured_title' => 'AARA Luxe Edit',
-        'featured_sub' => 'Tissue Silks & Cape Couture',
-        'columns' => [
-            [
-                'heading' => 'Curated Luxe',
-                'links' => [
-                    ['label' => 'AARA Signature Edit', 'url' => 'collection.php?collection=aara'],
-                    ['label' => 'Handloom Kanjivaram', 'url' => 'collection.php?category=sarees&fabric=Kanjivaram+Silk'],
-                    ['label' => 'Banarasi Zari Brocade', 'url' => 'collection.php?category=sarees&fabric=Banarasi+Silk'],
-                    ['label' => 'Kundan Heirloom Jewellery', 'url' => 'collection.php?category=accessories'],
-                ],
-            ],
-        ],
-    ],
-    [
-        'label' => 'BRIDAL',
-        'slug' => 'bridal',
-        'url' => 'collection.php?collection=bridal',
-        'featured_image' => 'assets/images/hero-bridal.jpg',
-        'featured_title' => 'The Bridal Edit',
-        'featured_sub' => 'Hand-embroidered Zardozi',
-        'columns' => [
-            [
-                'heading' => 'Wedding Ceremonies',
-                'links' => [
-                    ['label' => 'Bridal Velvet Lehengas', 'url' => 'collection.php?category=lehengas&occasion=Bridal'],
-                    ['label' => 'Bridal Silk Sarees', 'url' => 'collection.php?category=sarees&occasion=Bridal'],
-                    ['label' => 'Reception & Cocktail', 'url' => 'collection.php?occasion=Reception'],
-                    ['label' => 'Bridal Jewellery & Potlis', 'url' => 'collection.php?category=accessories'],
-                ],
-            ],
-        ],
-    ],
-];
+$NAV_MENU = $MEGA_MENUS;
 
 $SUB_NAV_MENU = [
     ['label' => 'READY TO SHIP', 'url' => 'collection.php?tag=Ready+to+Ship', 'badge' => 'red'],
@@ -229,6 +176,7 @@ $PRODUCTS = [
         'category' => 'sarees',
         'category_label' => 'Sarees',
         'subcategories' => ['traditional-sarees', 'kanjivaram-sarees', 'silk-sarees', 'bridal-sarees', 'sarees-with-stitched-blouse'],
+        'shoppers' => ['bride', 'wedding-guest', 'festive-host'],
         'collection' => 'aara',
         'fabric' => 'Kanjivaram Silk',
         'occasion' => 'Bridal',
@@ -263,6 +211,7 @@ $PRODUCTS = [
         'category' => 'sarees',
         'category_label' => 'Sarees',
         'subcategories' => ['pre-draped-sarees', 'tissue-sarees', 'party-wear-sarees', 'sarees-with-stitched-blouse', 'silk-sarees'],
+        'shoppers' => ['bridesmaid', 'wedding-guest'],
         'collection' => 'aara',
         'fabric' => 'Tissue Silk',
         'occasion' => 'Reception',
@@ -297,6 +246,7 @@ $PRODUCTS = [
         'category' => 'lehengas',
         'category_label' => 'Lehengas',
         'subcategories' => ['bridal-lehengas', 'embroidered-lehengas', 'traditional-lehengas'],
+        'shoppers' => ['bride'],
         'collection' => 'bridal',
         'fabric' => 'Micro Velvet',
         'occasion' => 'Bridal',
@@ -331,6 +281,7 @@ $PRODUCTS = [
         'category' => 'lehengas',
         'category_label' => 'Lehengas',
         'subcategories' => ['bridal-lehengas', 'traditional-lehengas', 'embroidered-lehengas'],
+        'shoppers' => ['bride'],
         'collection' => 'bridal',
         'fabric' => 'Micro Velvet',
         'occasion' => 'Bridal',
@@ -365,6 +316,7 @@ $PRODUCTS = [
         'category' => 'salwar-suits',
         'category_label' => 'Salwar Suits',
         'subcategories' => ['anarkali-suits', 'plus-size-suits'],
+        'shoppers' => ['wedding-guest', 'festive-host', 'plus-size'],
         'collection' => 'aara',
         'fabric' => 'Chanderi Silk',
         'occasion' => 'Festive',
@@ -398,6 +350,7 @@ $PRODUCTS = [
         'category' => 'indo-western',
         'category_label' => 'Indo-Western',
         'subcategories' => ['cape-gowns'],
+        'shoppers' => ['bridesmaid', 'wedding-guest'],
         'collection' => 'aara',
         'fabric' => 'Georgette',
         'occasion' => 'Reception',
@@ -431,6 +384,7 @@ $PRODUCTS = [
         'category' => 'cord-sets',
         'category_label' => 'Co-Ord Sets',
         'subcategories' => ['co-ord-sets'],
+        'shoppers' => ['festive-host', 'wedding-guest'],
         'collection' => 'navaratri',
         'fabric' => 'Raw Silk',
         'occasion' => 'Festive',
@@ -495,6 +449,7 @@ $PRODUCTS = [
         'name' => 'Maharani Kundan Choker & Potli Suite',
         'category' => 'accessories',
         'category_label' => 'Jewellery & Potlis',
+        'shoppers' => ['bride', 'bridesmaid', 'wedding-guest'],
         'collection' => 'bridal',
         'fabric' => 'Antique Gold',
         'occasion' => 'Bridal',
@@ -529,6 +484,7 @@ $PRODUCTS = [
         'alt_categories' => ['navratri-chaniya-cholis'],
         'category_label' => 'Lehengas',
         'subcategories' => ['traditional-chaniya-cholis', 'mirror-work', 'embroidered-chaniya-cholis', 'garba-collections', 'traditional-lehengas', 'party-wear-lehengas'],
+        'shoppers' => ['festive-host', 'teen-junior', 'bridesmaid'],
         'collection' => 'navaratri',
         'fabric' => 'Raw Silk',
         'occasion' => 'Festive',
@@ -562,6 +518,7 @@ $PRODUCTS = [
         'category' => 'sarees',
         'category_label' => 'Sarees',
         'subcategories' => ['banarasi-sarees', 'traditional-sarees', 'silk-sarees', 'bridal-sarees'],
+        'shoppers' => ['bride', 'wedding-guest'],
         'collection' => 'bridal',
         'fabric' => 'Banarasi Silk',
         'occasion' => 'Bridal',
@@ -596,6 +553,7 @@ $PRODUCTS = [
         'category' => 'salwar-suits',
         'category_label' => 'Salwar Suits',
         'subcategories' => ['palazzo-suits', 'simple-kurta-sets'],
+        'shoppers' => ['festive-host', 'wedding-guest'],
         'collection' => 'navaratri',
         'fabric' => 'Tissue Silk',
         'occasion' => 'Sangeet',

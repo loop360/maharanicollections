@@ -391,7 +391,10 @@
         const params = new URLSearchParams(window.location.search);
         let activeCollection = layout.dataset.initCollection || params.get('collection') || '';
         let activeSubcategory = layout.dataset.initSubcategory || params.get('subcategory') || '';
+        let activeShopper = layout.dataset.initShopper || params.get('shopper') || '';
         const initBrowse = layout.dataset.initBrowse || params.get('browse') || '';
+        const initMinPriceRaw = layout.dataset.initMinPrice || params.get('min_price') || '';
+        let activeMinPrice = initMinPriceRaw && !Number.isNaN(Number(initMinPriceRaw)) ? Number(initMinPriceRaw) : 0;
         const initMaxPriceRaw = layout.dataset.initMaxPrice || params.get('max_price') || '';
         const initMaxPrice = initMaxPriceRaw && !Number.isNaN(Number(initMaxPriceRaw)) ? Number(initMaxPriceRaw) : 0;
         const initSale = (layout.dataset.initSale || params.get('sale') || '') === '1';
@@ -469,6 +472,13 @@
             setHeading('Shop by Fabric', 'Browse pure Kanjivaram, Banarasi, Chanderi, velvet, georgette, raw silk, and tissue weaves.');
         } else if (initBrowse === 'budget') {
             setHeading('Shop by Budget', 'Filter handcrafted Indian couture effortlessly across everyday, festive, and bridal price tiers.');
+        } else if (activeShopper) {
+            const label = activeShopper.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            setHeading(`Shop for ${label}`, `Curated silhouettes tailored specially for ${label.toLowerCase()} styling.`);
+        } else if (activeMinPrice > 0 && initMaxPrice > 0) {
+            setHeading(`$${activeMinPrice} – $${initMaxPrice}`, `Handcrafted Indian couture curated within the $${activeMinPrice} to $${initMaxPrice} price range.`);
+        } else if (activeMinPrice > 0) {
+            setHeading(`Luxury ($${activeMinPrice}+)`, `Heirloom bridal and handloom pieces priced at $${activeMinPrice} and above.`);
         } else if (initTagVal) {
             setHeading(initTagVal, `Handpicked pieces tagged "${initTagVal}" from our seasonal archive.`);
         }
@@ -535,6 +545,7 @@
             let filtered = CATALOG.filter(p => {
                 if (activeCollection && !matchesCollection(p, activeCollection)) return false;
                 if (activeSubcategory && !(p.subcategories || []).includes(activeSubcategory)) return false;
+                if (activeShopper && !(p.shoppers || []).includes(activeShopper)) return false;
                 if (facets.category.length) {
                     const pCats = [p.category, ...(p.alt_categories || [])];
                     if (!facets.category.some(c => pCats.includes(c))) return false;
@@ -544,6 +555,7 @@
                 if (facets.color.length && !facets.color.includes(p.color)) return false;
                 if (facets.tag.length && !facets.tag.every(t => (p.tags || []).includes(t))) return false;
                 if (saleOnly && !(p.compare_usd && Number(p.compare_usd) > Number(p.price_usd))) return false;
+                if (activeMinPrice > 0 && p.price_usd < activeMinPrice) return false;
                 if (p.price_usd > maxPrice) return false;
                 return true;
             });
@@ -572,6 +584,11 @@
                     const subMeta = navIndex.subcategories && navIndex.subcategories[activeSubcategory];
                     chipList.push(`<span class="mc-chip">${subMeta ? subMeta.title : activeSubcategory}</span>`);
                 }
+                if (activeShopper) {
+                    const sLabel = activeShopper.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                    chipList.push(`<span class="mc-chip">For: ${sLabel}</span>`);
+                }
+                if (activeMinPrice > 0) chipList.push(`<span class="mc-chip">From ${formatPrice(activeMinPrice)}</span>`);
                 if (saleOnly) chipList.push(`<span class="mc-chip">Sale &amp; Discount</span>`);
                 if (priceRange && Number(priceRange.value) < Number(priceRange.max)) {
                     chipList.push(`<span class="mc-chip">Under ${formatPrice(maxPrice)}</span>`);
@@ -584,6 +601,8 @@
         function resetAll() {
             activeCollection = '';
             activeSubcategory = '';
+            activeShopper = '';
+            activeMinPrice = 0;
             document.querySelectorAll('.js-filter-input').forEach(i => { i.checked = false; });
             if (saleToggle) saleToggle.checked = false;
             if (priceRange) priceRange.value = priceRange.max || 900;
@@ -986,7 +1005,65 @@
         show(0);
     }
 
+    /* ---------- Advanced Mega Menu Tabs & Keyboard Access ---------- */
+    function initMegaMenu() {
+        document.querySelectorAll('.mc-mega--advanced').forEach(panel => {
+            const tabs = panel.querySelectorAll('.mc-mega-tab');
+            const main = panel.querySelector('.mc-mega-adv__main');
+            const sections = panel.querySelectorAll('[data-mega-section]');
+            const cols = panel.querySelectorAll('.mc-mega-adv__col');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.megaTab;
+                    tabs.forEach(t => {
+                        const active = t === tab;
+                        t.classList.toggle('is-active', active);
+                        t.setAttribute('aria-selected', active ? 'true' : 'false');
+                    });
+
+                    if (target === 'all') {
+                        main?.classList.remove('is-filtered');
+                        sections.forEach(sec => { sec.hidden = false; });
+                        cols.forEach(col => { col.hidden = false; });
+                    } else {
+                        main?.classList.add('is-filtered');
+                        sections.forEach(sec => {
+                            sec.hidden = sec.dataset.megaSection !== target;
+                        });
+                        cols.forEach(col => {
+                            const hasVisible = Array.from(col.querySelectorAll('[data-mega-section]')).some(s => !s.hidden);
+                            col.hidden = !hasVisible;
+                        });
+                    }
+                });
+            });
+        });
+
+        // Keyboard Escape closes open mega menu and restores on next hover
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            document.querySelectorAll('.mc-nav__item.has-mega').forEach(li => {
+                li.classList.add('is-closed');
+                li.querySelector('.mc-nav__link')?.setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        document.querySelectorAll('.mc-nav__item.has-mega').forEach(li => {
+            const link = li.querySelector('.mc-nav__link');
+            li.addEventListener('mouseenter', () => {
+                li.classList.remove('is-closed');
+                link?.setAttribute('aria-expanded', 'true');
+            });
+            li.addEventListener('mouseleave', () => {
+                li.classList.remove('is-closed');
+                link?.setAttribute('aria-expanded', 'false');
+            });
+        });
+    }
+
     /* ---------- Boot ---------- */
+    initMegaMenu();
     syncWishlistButtons();
     applyCurrencyToDOM();
     initHeroSlider();
