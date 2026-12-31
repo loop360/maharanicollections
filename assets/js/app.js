@@ -381,12 +381,20 @@
         const priceRange = document.getElementById('mcPriceRange');
         const priceLabel = document.getElementById('mcPriceRangeLabel');
         const sortSelect = document.getElementById('mcSortSelect');
+        const pageSizeSelect = document.getElementById('mcPageSize');
+        const subcategorySelect = document.getElementById('mcSubcategorySelect');
+        const discountSelect = document.getElementById('mcDiscountSelect');
+        const ratingSelect = document.getElementById('mcRatingSelect');
         const saleToggle = document.getElementById('mcSaleOnlyToggle');
+        const madeToOrderToggle = document.getElementById('mcMadeToOrderToggle');
+        const customStitchToggle = document.getElementById('mcCustomStitchToggle');
+        const paginationEl = document.getElementById('mcPagination');
         const countEl = document.getElementById('mcResultCount');
         const emptyEl = document.getElementById('mcColEmpty');
         const chipsEl = document.getElementById('mcActiveChips');
         const browseStrip = document.getElementById('mcBrowseStrip');
         const navIndex = window.MC_NAV_INDEX || { categories: {}, subcategories: {}, collections: {} };
+        let currentPage = 1;
 
         const params = new URLSearchParams(window.location.search);
         let activeCollection = layout.dataset.initCollection || params.get('collection') || '';
@@ -531,20 +539,26 @@
             return p.collection === col;
         }
 
-        function applyFilters() {
-            const facets = { category: [], occasion: [], fabric: [], color: [], tag: [] };
+        function applyFilters(resetPage = false) {
+            if (resetPage) currentPage = 1;
+            const facets = { category: [], occasion: [], fabric: [], color: [], tag: [], size: [], embroidery: [] };
             document.querySelectorAll('.js-filter-input:checked').forEach(input => {
                 if (facets[input.dataset.facet]) {
                     facets[input.dataset.facet].push(input.value);
                 }
             });
+            const selectedSub = subcategorySelect ? subcategorySelect.value : activeSubcategory;
+            const minDiscount = discountSelect ? Number(discountSelect.value) : 0;
+            const minRating = ratingSelect ? Number(ratingSelect.value) : 0;
             const maxPrice = priceRange ? Number(priceRange.value) : 9999;
             const saleOnly = saleToggle ? saleToggle.checked : false;
+            const mtoOnly = madeToOrderToggle ? madeToOrderToggle.checked : false;
+            const customStitchOnly = customStitchToggle ? customStitchToggle.checked : false;
             if (priceLabel) priceLabel.textContent = 'Up to ' + formatPrice(maxPrice);
 
             let filtered = CATALOG.filter(p => {
                 if (activeCollection && !matchesCollection(p, activeCollection)) return false;
-                if (activeSubcategory && !(p.subcategories || []).includes(activeSubcategory)) return false;
+                if (selectedSub && !(p.subcategories || []).includes(selectedSub)) return false;
                 if (activeShopper && !(p.shoppers || []).includes(activeShopper)) return false;
                 if (facets.category.length) {
                     const pCats = [p.category, ...(p.alt_categories || [])];
@@ -554,6 +568,19 @@
                 if (facets.fabric.length && !facets.fabric.includes(p.fabric)) return false;
                 if (facets.color.length && !facets.color.includes(p.color)) return false;
                 if (facets.tag.length && !facets.tag.every(t => (p.tags || []).includes(t))) return false;
+                if (facets.size.length) {
+                    const pSizes = (p.sizes || []).map(s => String(s).replace(/\s*\(.*?\)/, '').trim());
+                    if (!facets.size.some(s => pSizes.includes(s))) return false;
+                }
+                if (facets.embroidery.length) {
+                    const pEmb = p.embroidery || [];
+                    if (!facets.embroidery.some(e => pEmb.includes(e))) return false;
+                }
+                if (mtoOnly && (p.tags || []).includes('Ready to Ship')) return false;
+                if (customStitchOnly && !p.custom_stitching) return false;
+                if (minRating > 0 && Number(p.rating) < minRating) return false;
+                const disc = Number(p.discount_pct || 0);
+                if (minDiscount > 0 && disc < minDiscount) return false;
                 if (saleOnly && !(p.compare_usd && Number(p.compare_usd) > Number(p.price_usd))) return false;
                 if (activeMinPrice > 0 && p.price_usd < activeMinPrice) return false;
                 if (p.price_usd > maxPrice) return false;
@@ -561,11 +588,19 @@
             });
 
             const sortBy = sortSelect ? sortSelect.value : 'featured';
+            if (sortBy === 'newest') filtered.sort((a, b) => (Number(b.is_new || 0) - Number(a.is_new || 0)) || (Number(b.newest_rank || 0) - Number(a.newest_rank || 0)));
+            if (sortBy === 'bestselling') filtered.sort((a, b) => (Number(b.reviews || 0) - Number(a.reviews || 0)));
+            if (sortBy === 'popularity') filtered.sort((a, b) => (Number(b.popularity || 0) - Number(a.popularity || 0)));
             if (sortBy === 'price-asc') filtered.sort((a, b) => a.price_usd - b.price_usd);
             if (sortBy === 'price-desc') filtered.sort((a, b) => b.price_usd - a.price_usd);
-            if (sortBy === 'rating') filtered.sort((a, b) => b.rating - a.rating);
 
-            const orderMap = new Map(filtered.map((item, i) => [item.id, i]));
+            const pageSize = pageSizeSelect ? Math.max(1, Number(pageSizeSelect.value)) : 9;
+            const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+            const start = (currentPage - 1) * pageSize;
+            const pageItems = filtered.slice(start, start + pageSize);
+
+            const orderMap = new Map(pageItems.map((item, i) => [item.id, i]));
             const cards = Array.from(grid.querySelectorAll('.mc-card'));
             cards.forEach(card => {
                 const pid = card.dataset.productId;
@@ -574,15 +609,42 @@
                 card.style.order = visible ? String(orderMap.get(pid)) : '999';
             });
 
-            if (countEl) countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'piece' : 'pieces'}`;
+            if (countEl) {
+                const shown = filtered.length === 0 ? '0 pieces' : `Showing ${start + 1}–${Math.min(start + pageItems.length, filtered.length)} of ${filtered.length} ${filtered.length === 1 ? 'piece' : 'pieces'}`;
+                countEl.textContent = shown;
+            }
             if (emptyEl) emptyEl.hidden = filtered.length > 0;
+
+            if (paginationEl) {
+                if (totalPages <= 1) {
+                    paginationEl.hidden = true;
+                    paginationEl.innerHTML = '';
+                } else {
+                    paginationEl.hidden = false;
+                    let html = `<button type="button" class="mc-page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>← Prev</button>`;
+                    for (let i = 1; i <= totalPages; i++) {
+                        html += `<button type="button" class="mc-page-btn ${i === currentPage ? 'is-active' : ''}" data-page="${i}">${i}</button>`;
+                    }
+                    html += `<button type="button" class="mc-page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>Next →</button>`;
+                    paginationEl.innerHTML = html;
+                    paginationEl.querySelectorAll('.mc-page-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const next = Number(btn.dataset.page);
+                            if (next < 1 || next > totalPages || next === currentPage) return;
+                            currentPage = next;
+                            applyFilters(false);
+                            grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        });
+                    });
+                }
+            }
 
             if (chipsEl) {
                 const chipList = [];
                 if (activeCollection) chipList.push(`<span class="mc-chip">Edit: ${activeCollection}</span>`);
-                if (activeSubcategory) {
-                    const subMeta = navIndex.subcategories && navIndex.subcategories[activeSubcategory];
-                    chipList.push(`<span class="mc-chip">${subMeta ? subMeta.title : activeSubcategory}</span>`);
+                if (selectedSub) {
+                    const subMeta = navIndex.subcategories && navIndex.subcategories[selectedSub];
+                    chipList.push(`<span class="mc-chip">${subMeta ? subMeta.title : selectedSub}</span>`);
                 }
                 if (activeShopper) {
                     const sLabel = activeShopper.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
@@ -590,6 +652,10 @@
                 }
                 if (activeMinPrice > 0) chipList.push(`<span class="mc-chip">From ${formatPrice(activeMinPrice)}</span>`);
                 if (saleOnly) chipList.push(`<span class="mc-chip">Sale &amp; Discount</span>`);
+                if (mtoOnly) chipList.push(`<span class="mc-chip">Made to Order</span>`);
+                if (customStitchOnly) chipList.push(`<span class="mc-chip">Custom Stitching</span>`);
+                if (minDiscount > 0) chipList.push(`<span class="mc-chip">${minDiscount}%+ Off</span>`);
+                if (minRating > 0) chipList.push(`<span class="mc-chip">${minRating}★+</span>`);
                 if (priceRange && Number(priceRange.value) < Number(priceRange.max)) {
                     chipList.push(`<span class="mc-chip">Under ${formatPrice(maxPrice)}</span>`);
                 }
@@ -603,19 +669,31 @@
             activeSubcategory = '';
             activeShopper = '';
             activeMinPrice = 0;
+            currentPage = 1;
             document.querySelectorAll('.js-filter-input').forEach(i => { i.checked = false; });
+            if (subcategorySelect) subcategorySelect.value = '';
+            if (discountSelect) discountSelect.value = '0';
+            if (ratingSelect) ratingSelect.value = '0';
             if (saleToggle) saleToggle.checked = false;
+            if (madeToOrderToggle) madeToOrderToggle.checked = false;
+            if (customStitchToggle) customStitchToggle.checked = false;
             if (priceRange) priceRange.value = priceRange.max || 900;
             if (sortSelect) sortSelect.value = 'featured';
             if (browseStrip) browseStrip.hidden = true;
             setHeading('All Collections', 'Explore handcrafted sarees, bridal lehengas, Anarkali suits, Indo-Western couture, blouses, dupattas, menswear, and Kundan accessories.');
-            applyFilters();
+            applyFilters(true);
         }
 
-        document.querySelectorAll('.js-filter-input').forEach(el => el.addEventListener('change', applyFilters));
-        if (saleToggle) saleToggle.addEventListener('change', applyFilters);
-        if (priceRange) priceRange.addEventListener('input', applyFilters);
-        if (sortSelect) sortSelect.addEventListener('change', applyFilters);
+        document.querySelectorAll('.js-filter-input').forEach(el => el.addEventListener('change', () => applyFilters(true)));
+        if (subcategorySelect) subcategorySelect.addEventListener('change', () => { activeSubcategory = subcategorySelect.value; applyFilters(true); });
+        if (discountSelect) discountSelect.addEventListener('change', () => applyFilters(true));
+        if (ratingSelect) ratingSelect.addEventListener('change', () => applyFilters(true));
+        if (saleToggle) saleToggle.addEventListener('change', () => applyFilters(true));
+        if (madeToOrderToggle) madeToOrderToggle.addEventListener('change', () => applyFilters(true));
+        if (customStitchToggle) customStitchToggle.addEventListener('change', () => applyFilters(true));
+        if (priceRange) priceRange.addEventListener('input', () => applyFilters(true));
+        if (sortSelect) sortSelect.addEventListener('change', () => applyFilters(true));
+        if (pageSizeSelect) pageSizeSelect.addEventListener('change', () => applyFilters(true));
         document.getElementById('mcClearFilters')?.addEventListener('click', resetAll);
         document.getElementById('mcEmptyReset')?.addEventListener('click', resetAll);
 
@@ -1061,6 +1139,22 @@
             });
         });
     }
+
+    /* ---------- Product Card Inline Gallery Dots ---------- */
+    document.addEventListener('click', e => {
+        const dot = e.target.closest('.js-card-gallery-dot');
+        if (!dot) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const card = dot.closest('.mc-card');
+        if (!card) return;
+        const primaryImg = card.querySelector('.mc-card__img--primary');
+        if (primaryImg && dot.dataset.src) {
+            primaryImg.src = dot.dataset.src;
+        }
+        card.querySelectorAll('.js-card-gallery-dot').forEach(d => d.classList.remove('is-active'));
+        dot.classList.add('is-active');
+    });
 
     /* ---------- Boot ---------- */
     initMegaMenu();

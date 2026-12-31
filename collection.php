@@ -79,7 +79,24 @@ $allOccasions = array_values(array_unique(array_column($PRODUCTS, 'occasion')));
 sort($allOccasions);
 $allColors = array_values(array_unique(array_column($PRODUCTS, 'color')));
 sort($allColors);
+$allEmbroidery = [];
+$allSizes = [];
+foreach ($PRODUCTS as $prodItem) {
+    foreach (($prodItem['embroidery'] ?? []) as $emb) {
+        $allEmbroidery[$emb] = true;
+    }
+    foreach (($prodItem['sizes'] ?? []) as $sz) {
+        $shortSz = trim((string)preg_replace('/\s*\(.*?\)/', '', $sz));
+        if ($shortSz !== '') {
+            $allSizes[$shortSz] = true;
+        }
+    }
+}
+$allEmbroidery = array_keys($allEmbroidery);
+sort($allEmbroidery);
+$allSizes = array_keys($allSizes);
 $filterCategories = $ALL_FILTER_CATEGORIES ?? $CATEGORIES;
+$allSubcategories = $NAV_INDEX['subcategories'] ?? [];
 ?>
 
 <!-- Collection Hero Banner -->
@@ -112,13 +129,23 @@ $filterCategories = $ALL_FILTER_CATEGORIES ?? $CATEGORIES;
             </div>
 
             <div class="mc-col-toolbar__right">
+                <label class="mc-sort-select" for="mcPageSize">
+                    <span>Show</span>
+                    <select id="mcPageSize">
+                        <option value="6">6 / page</option>
+                        <option value="9" selected>9 / page</option>
+                        <option value="12">12 / page</option>
+                    </select>
+                </label>
                 <label class="mc-sort-select" for="mcSortSelect">
                     <span>Sort by</span>
                     <select id="mcSortSelect">
-                        <option value="featured">Featured</option>
+                        <option value="featured">Recommended</option>
+                        <option value="newest">Newest</option>
+                        <option value="bestselling">Bestselling</option>
+                        <option value="popularity">Popularity</option>
                         <option value="price-asc">Price: Low to High</option>
                         <option value="price-desc">Price: High to Low</option>
-                        <option value="rating">Highest Rated</option>
                     </select>
                 </label>
             </div>
@@ -153,6 +180,34 @@ $filterCategories = $ALL_FILTER_CATEGORIES ?? $CATEGORIES;
                             <label class="mc-check">
                                 <input type="checkbox" class="js-filter-input" data-facet="category" value="<?= e($cat['slug']) ?>">
                                 <span><?= e($cat['name']) ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <!-- Subcategory Filter -->
+                <?php if (!empty($allSubcategories)): ?>
+                <div class="mc-filter-group">
+                    <h4 class="mc-filter-group__title">Subcategory</h4>
+                    <select id="mcSubcategorySelect" class="mc-filter-select" aria-label="Filter by subcategory">
+                        <option value="">All Subcategories</option>
+                        <?php foreach ($allSubcategories as $subSlug => $subMeta): ?>
+                            <option value="<?= e($subSlug) ?>" <?= $initSubcategory === $subSlug ? 'selected' : '' ?>>
+                                <?= e($subMeta['title']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <?php endif; ?>
+
+                <!-- Size Filter -->
+                <div class="mc-filter-group">
+                    <h4 class="mc-filter-group__title">Size</h4>
+                    <div class="mc-filter-chips">
+                        <?php foreach ($allSizes as $sz): ?>
+                            <label class="mc-chip-check">
+                                <input type="checkbox" class="js-filter-input" data-facet="size" value="<?= e($sz) ?>">
+                                <span><?= e($sz) ?></span>
                             </label>
                         <?php endforeach; ?>
                     </div>
@@ -207,12 +262,55 @@ $filterCategories = $ALL_FILTER_CATEGORIES ?? $CATEGORIES;
                     </div>
                 </div>
 
+                <!-- Embroidery / Work Filter -->
+                <div class="mc-filter-group">
+                    <h4 class="mc-filter-group__title">Embroidery &amp; Work</h4>
+                    <div class="mc-filter-list">
+                        <?php foreach ($allEmbroidery as $emb): ?>
+                            <label class="mc-check">
+                                <input type="checkbox" class="js-filter-input" data-facet="embroidery" value="<?= e($emb) ?>">
+                                <span><?= e($emb) ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <!-- Discount Filter -->
+                <div class="mc-filter-group">
+                    <h4 class="mc-filter-group__title">Discount</h4>
+                    <select id="mcDiscountSelect" class="mc-filter-select" aria-label="Minimum discount">
+                        <option value="0">Any</option>
+                        <option value="1">On Sale (Any %)</option>
+                        <option value="10">10% Off or more</option>
+                        <option value="15">15% Off or more</option>
+                    </select>
+                </div>
+
+                <!-- Rating Filter -->
+                <div class="mc-filter-group">
+                    <h4 class="mc-filter-group__title">Rating</h4>
+                    <select id="mcRatingSelect" class="mc-filter-select" aria-label="Minimum rating">
+                        <option value="0">All Ratings</option>
+                        <option value="4.5">4.5 ★ &amp; up</option>
+                        <option value="4.8">4.8 ★ &amp; up</option>
+                        <option value="5.0">5.0 ★ only</option>
+                    </select>
+                </div>
+
                 <!-- Quick Toggles -->
                 <div class="mc-filter-group">
-                    <h4 class="mc-filter-group__title">Availability &amp; Offers</h4>
+                    <h4 class="mc-filter-group__title">Availability &amp; Tailoring</h4>
                     <label class="mc-check">
                         <input type="checkbox" class="js-filter-input" data-facet="tag" value="Ready to Ship">
                         <span>Ready to Ship (48h)</span>
+                    </label>
+                    <label class="mc-check">
+                        <input type="checkbox" id="mcMadeToOrderToggle">
+                        <span>Made to Order</span>
+                    </label>
+                    <label class="mc-check">
+                        <input type="checkbox" id="mcCustomStitchToggle">
+                        <span>Custom Stitching Available</span>
                     </label>
                     <label class="mc-check">
                         <input type="checkbox" class="js-filter-input" data-facet="tag" value="Handloom">
@@ -243,6 +341,9 @@ $filterCategories = $ALL_FILTER_CATEGORIES ?? $CATEGORIES;
                     <p>Try widening your price range or clearing a category filter to explore more heirloom pieces.</p>
                     <button type="button" class="mc-btn mc-btn--primary" id="mcEmptyReset">Reset All Filters</button>
                 </div>
+
+                <!-- Pagination -->
+                <nav class="mc-pagination" id="mcPagination" aria-label="Product pagination" hidden></nav>
             </div>
         </div>
     </div>

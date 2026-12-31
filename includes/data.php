@@ -627,3 +627,32 @@ function get_category_by_slug(string $slug): ?array
     }
     return null;
 }
+
+/**
+ * Derive product embroidery/work, custom stitching availability, and discount %
+ * automatically from existing catalog metadata.
+ */
+foreach ($PRODUCTS as $idx => &$p) {
+    $haystack = strtolower(($p['name'] ?? '') . ' ' . ($p['description'] ?? '') . ' ' . implode(' ', $p['tags'] ?? []));
+    $work = [];
+    if (str_contains($haystack, 'zardozi') || str_contains($haystack, 'dabka')) $work[] = 'Zardozi';
+    if (str_contains($haystack, 'zari') || str_contains($haystack, 'brocade')) $work[] = 'Zari Weaving';
+    if (str_contains($haystack, 'mirror') || str_contains($haystack, 'abhala')) $work[] = 'Mirror Work';
+    if (str_contains($haystack, 'gota')) $work[] = 'Gota Patti';
+    if (str_contains($haystack, 'sequin') || str_contains($haystack, 'bead')) $work[] = 'Sequin & Bead';
+    if (str_contains($haystack, 'pearl')) $work[] = 'Pearl Trim';
+    if (str_contains($haystack, 'kundan')) $work[] = 'Kundan Work';
+    if (str_contains($haystack, 'embroider')) $work[] = 'Thread Embroidery';
+    if (empty($work)) $work[] = 'Handloom Finish';
+    $p['embroidery'] = array_values(array_unique($work));
+
+    $sizesStr = implode(' ', $p['sizes'] ?? []);
+    $p['custom_stitching'] = (stripos($sizesStr, 'Custom Fit') !== false || stripos($sizesStr, 'Unstitched') !== false || stripos($haystack, 'tailored') !== false);
+    $p['discount_pct'] = (!empty($p['compare_usd']) && $p['compare_usd'] > $p['price_usd'])
+        ? (int)round((($p['compare_usd'] - $p['price_usd']) / $p['compare_usd']) * 100)
+        : 0;
+    $p['popularity'] = (int)($p['reviews'] ?? 0) * (float)($p['rating'] ?? 4.5);
+    $p['is_new'] = stripos((string)($p['badge'] ?? ''), 'new') !== false ? 1 : 0;
+    $p['newest_rank'] = count($PRODUCTS) - $idx;
+}
+unset($p);
