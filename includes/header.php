@@ -5,9 +5,14 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/data.php';
 require_once __DIR__ . '/components.php';
+require_once __DIR__ . '/marketing.php';
 
-$pageTitle = $pageTitle ?? SITE_NAME . ' — ' . SITE_TAGLINE;
-$pageDescription = $pageDescription ?? 'Discover heirloom Kanjivaram & Banarasi sarees, bridal lehengas, Anarkali suits, Indo-Western couture, and Kundan jewellery curated for modern celebrations.';
+$MC_SETTINGS = mc_get_settings();
+$pageTitle = $pageTitle ?? ($MC_SETTINGS['seo_default_title'] ?: SITE_NAME . ' — ' . SITE_TAGLINE);
+$pageDescription = $pageDescription ?? ($MC_SETTINGS['seo_default_description'] ?: 'Discover heirloom Kanjivaram & Banarasi sarees, bridal lehengas, Anarkali suits, Indo-Western couture, and Kundan jewellery.');
+$pageKeywords = $MC_SETTINGS['seo_keywords'] ?? '';
+$ogImage = $MC_SETTINGS['seo_og_image'] ?? 'assets/images/hero-bridal.jpg';
+$ga4Id = trim((string)($MC_SETTINGS['ga4_measurement_id'] ?? ''));
 $bodyClass = $bodyClass ?? '';
 ?>
 <!DOCTYPE html>
@@ -17,6 +22,39 @@ $bodyClass = $bodyClass ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($pageTitle) ?></title>
     <meta name="description" content="<?= e($pageDescription) ?>">
+    <?php if ($pageKeywords !== ''): ?>
+        <meta name="keywords" content="<?= e($pageKeywords) ?>">
+    <?php endif; ?>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="<?= e(SITE_NAME) ?>">
+    <meta property="og:title" content="<?= e($pageTitle) ?>">
+    <meta property="og:description" content="<?= e($pageDescription) ?>">
+    <meta property="og:image" content="<?= e($ogImage) ?>">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= e($pageTitle) ?>">
+    <meta name="twitter:description" content="<?= e($pageDescription) ?>">
+    <meta name="twitter:image" content="<?= e($ogImage) ?>">
+    <script type="application/ld+json">
+        <?= json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'ClothingStore',
+            'name' => SITE_NAME,
+            'description' => $pageDescription,
+            'url' => 'https://' . SITE_DOMAIN,
+            'email' => SITE_EMAIL,
+            'telephone' => SITE_PHONE,
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
+    </script>
+    <?php if ($ga4Id !== '' && preg_match('/^G-[A-Z0-9]+$/i', $ga4Id)): ?>
+    <!-- Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($ga4Id) ?>"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', <?= json_encode($ga4Id) ?>);
+    </script>
+    <?php endif; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">

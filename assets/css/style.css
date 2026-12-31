@@ -3012,6 +3012,43 @@ p {
     cursor: not-allowed;
 }
 
+/* Floating WhatsApp Concierge Button */
+.mc-wa-float {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 55;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 99px;
+    background: #1ea952;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    box-shadow: 0 10px 28px rgba(30, 169, 82, 0.35);
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mc-wa-float:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(30, 169, 82, 0.45);
+    color: #fff;
+}
+
+@media (max-width: 640px) {
+    .mc-wa-float span {
+        display: none;
+    }
+    .mc-wa-float {
+        padding: 12px;
+        right: 16px;
+        bottom: 16px;
+    }
+}
+
 /* ---------- Product Detail Page ---------- */
 .mc-pdp-crumb-wrap {
     padding-top: 22px;

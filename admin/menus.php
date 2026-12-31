@@ -165,6 +165,7 @@ $badgeOptions = ['' => 'None', 'new' => 'New', 'hot' => 'Fast / Popular', 'sale'
         <strong>Mega Menu Manager</strong>
     </div>
     <div class="adm-topbar__actions">
+        <a href="marketing.php" class="adm-btn adm-btn--outline">Marketing &amp; SEO</a>
         <a href="../index.php" class="adm-btn adm-btn--outline">View Storefront ↗</a>
         <?php if ($configuredPass !== '' && $isAuthed): ?>
             <a href="?logout=1" class="adm-btn adm-btn--outline">Sign Out</a>
