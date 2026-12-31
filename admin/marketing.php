@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 $allowed = [
                     'ga4_measurement_id', 'seo_default_title', 'seo_default_description',
                     'seo_keywords', 'seo_og_image', 'whatsapp_number', 'whatsapp_greeting',
-                    'whatsapp_enabled', 'abandoned_cart_delay_mins', 'abandoned_cart_discount_code',
+                    'whatsapp_enabled', 'instagram_url', 'youtube_url', 'abandoned_cart_delay_mins', 'abandoned_cart_discount_code',
                     'loyalty_points_per_dollar', 'loyalty_redeem_rate', 'referral_reward_usd',
                 ];
                 $toSave = [];
@@ -162,6 +162,12 @@ $loyalty = mc_get_loyalty_accounts();
                 </label>
                 <label class="adm-field full">Default Greeting Message
                     <input type="text" name="whatsapp_greeting" value="<?= e($settings['whatsapp_greeting']) ?>">
+                </label>
+                <label class="adm-field">Instagram URL
+                    <input type="url" name="instagram_url" value="<?= e($settings['instagram_url']) ?>" placeholder="https://www.instagram.com/...">
+                </label>
+                <label class="adm-field">YouTube URL
+                    <input type="url" name="youtube_url" value="<?= e($settings['youtube_url']) ?>" placeholder="https://www.youtube.com/...">
                 </label>
                 <label class="adm-field">Cart Recovery Delay (minutes)
                     <input type="number" name="abandoned_cart_delay_mins" value="<?= e($settings['abandoned_cart_delay_mins']) ?>">

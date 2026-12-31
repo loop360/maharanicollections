@@ -49,6 +49,8 @@ INSERT OR IGNORE INTO site_settings (setting_key, setting_value) VALUES
 ('whatsapp_number', '14695550194'),
 ('whatsapp_greeting', 'Namaste! I would like styling or order assistance from Maharani Collections.'),
 ('whatsapp_enabled', '1'),
+('instagram_url', 'https://www.instagram.com/maharanicollections/'),
+('youtube_url', 'https://www.youtube.com/@maharanicollections'),
 ('abandoned_cart_delay_mins', '60'),
 ('abandoned_cart_discount_code', 'COMEBACK10'),
 ('loyalty_points_per_dollar', '5'),
