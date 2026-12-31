@@ -166,6 +166,7 @@ $badgeOptions = ['' => 'None', 'new' => 'New', 'hot' => 'Fast / Popular', 'sale'
     </div>
     <div class="adm-topbar__actions">
         <a href="dashboard.php" class="adm-btn adm-btn--outline">Dashboard</a>
+        <a href="products.php" class="adm-btn adm-btn--outline">Products &amp; Images</a>
         <a href="marketing.php" class="adm-btn adm-btn--outline">Marketing &amp; SEO</a>
         <a href="../index.php" class="adm-btn adm-btn--outline">View Storefront ↗</a>
         <?php if ($configuredPass !== '' && $isAuthed): ?>

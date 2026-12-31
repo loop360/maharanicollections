@@ -104,6 +104,7 @@ $loyalty = mc_get_loyalty_accounts();
     </div>
     <div class="adm-topbar__actions">
         <a href="dashboard.php" class="adm-btn adm-btn--outline">Dashboard</a>
+        <a href="products.php" class="adm-btn adm-btn--outline">Products &amp; Images</a>
         <a href="menus.php" class="adm-btn adm-btn--outline">Mega Menu Manager</a>
         <a href="../index.php" class="adm-btn adm-btn--outline">View Storefront ↗</a>
     </div>

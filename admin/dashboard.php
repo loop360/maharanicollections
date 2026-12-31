@@ -80,6 +80,7 @@ $rules = $pdo ? $pdo->query('SELECT * FROM product_collections ORDER BY id ASC')
         <strong>Admin Dashboard</strong>
     </div>
     <div class="adm-topbar__actions">
+        <a href="products.php" class="adm-btn adm-btn--outline">Products &amp; Images</a>
         <a href="menus.php" class="adm-btn adm-btn--outline">Mega Menus</a>
         <a href="marketing.php" class="adm-btn adm-btn--outline">Marketing &amp; SEO</a>
         <a href="../index.php" class="adm-btn adm-btn--outline">Storefront ↗</a>
@@ -161,6 +162,7 @@ $rules = $pdo ? $pdo->query('SELECT * FROM product_collections ORDER BY id ASC')
         <section class="adm-card">
             <h2>Management Modules</h2>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <a href="products.php" class="adm-btn adm-btn--sm">Products &amp; Image Manager</a>
                 <a href="menus.php" class="adm-btn adm-btn--sm">Categories &amp; Mega Menus</a>
                 <a href="marketing.php" class="adm-btn adm-btn--sm">SEO, GA4 &amp; Campaigns</a>
                 <a href="marketing.php" class="adm-btn adm-btn--light adm-btn--sm">WhatsApp &amp; Loyalty</a>

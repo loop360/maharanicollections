@@ -94,7 +94,7 @@
         </div>
 
         <div class="mc-footer__bottom">
-            <p>© <?= date('Y') ?> <?= e(SITE_NAME) ?> (<?= e(SITE_DOMAIN) ?>). Redesigned storefront prototype.</p>
+            <p>© <?= date('Y') ?> <?= e(SITE_NAME) ?> (<?= e(SITE_DOMAIN) ?>).</p>
             <div class="mc-footer__payments" aria-label="Accepted payment methods">
                 <span>Visa</span>
                 <span>Mastercard</span>

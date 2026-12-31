@@ -708,6 +708,13 @@ function get_category_by_slug(string $slug): ?array
 }
 
 /**
+ * Merge live database-managed published products into $PRODUCTS.
+ * Falls back cleanly to the seed array above if DB is unavailable.
+ */
+require_once __DIR__ . '/product-repo.php';
+$PRODUCTS = mc_get_storefront_products_from_db($PRODUCTS);
+
+/**
  * Derive product embroidery/work, custom stitching availability, and discount %
  * automatically from existing catalog metadata.
  */
