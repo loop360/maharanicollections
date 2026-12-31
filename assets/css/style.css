@@ -3056,7 +3056,7 @@ p {
     position: fixed;
     right: 20px;
     bottom: 20px;
-    z-index: 55;
+    z-index: 90;
     display: flex;
     flex-direction: column;
     gap: 10px;
