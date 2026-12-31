@@ -103,6 +103,31 @@ INSERT OR IGNORE INTO mega_menu_links (section_slug, label, url, image, color_he
 ('women-featured-collections', 'Navratri Specials',   'collection.php?collection=navaratri',    '', '', '',     7, 1),
 ('women-featured-collections', 'Sale & Discount',     'collection.php?sale=1',                  '', '', 'sale', 8, 1);
 
+-- MEN Sections
+INSERT OR IGNORE INTO mega_menu_sections (menu_slug, slug, name, section_type, column_index, sort_order, is_active) VALUES
+('men', 'men-category',    'Category',             'category-images', 0, 1, 1),
+('men', 'men-style',       'Style',                'list',            1, 2, 1),
+('men', 'men-occasion',    'Occasion',             'list',            2, 3, 1);
+
+INSERT OR IGNORE INTO mega_menu_links (section_slug, label, url, image, color_hex, badge, sort_order, is_active) VALUES
+('men-category', 'Sherwanis',    'collection.php?category=mens&subcategory=sherwanis',    'assets/images/prod-mens.jpg', '', '', 1, 1),
+('men-category', 'Kurta Sets',   'collection.php?category=mens&subcategory=kurta-sets',   'assets/images/prod-mens.jpg', '', '', 2, 1),
+('men-category', 'Indo-Western', 'collection.php?category=mens&subcategory=indo-western', 'assets/images/prod-mens.jpg', '', '', 3, 1),
+('men-category', 'Bandhgalas',   'collection.php?category=mens&subcategory=bandhgalas',   'assets/images/prod-mens.jpg', '', '', 4, 1),
+('men-category', 'Jackets',      'collection.php?category=mens&subcategory=jackets',      'assets/images/prod-mens.jpg', '', '', 5, 1),
+('men-category', 'Tuxedos',      'collection.php?category=mens&subcategory=tuxedos',      'assets/images/prod-mens.jpg', '', '', 6, 1),
+('men-category', 'Wedding Wear', 'collection.php?category=mens&subcategory=wedding-wear', 'assets/images/prod-mens.jpg', '', 'hot', 7, 1),
+('men-style',    'Sherwanis',    'collection.php?category=mens&subcategory=sherwanis',    '', '', '', 1, 1),
+('men-style',    'Kurta Sets',   'collection.php?category=mens&subcategory=kurta-sets',   '', '', '', 2, 1),
+('men-style',    'Indo-Western', 'collection.php?category=mens&subcategory=indo-western', '', '', '', 3, 1),
+('men-style',    'Bandhgalas',   'collection.php?category=mens&subcategory=bandhgalas',   '', '', '', 4, 1),
+('men-style',    'Jackets',      'collection.php?category=mens&subcategory=jackets',      '', '', '', 5, 1),
+('men-style',    'Tuxedos',      'collection.php?category=mens&subcategory=tuxedos',      '', '', '', 6, 1),
+('men-occasion', 'Wedding Wear', 'collection.php?category=mens&subcategory=wedding-wear', '', '', '', 1, 1),
+('men-occasion', 'Sangeet',      'collection.php?category=mens&occasion=Sangeet',         '', '', '', 2, 1),
+('men-occasion', 'Reception',    'collection.php?category=mens&occasion=Reception',       '', '', '', 3, 1),
+('men-occasion', 'Festive',      'collection.php?category=mens&occasion=Festive',         '', '', '', 4, 1);
+
 -- LUXE Sections
 INSERT OR IGNORE INTO mega_menu_sections (menu_slug, slug, name, section_type, column_index, sort_order, is_active) VALUES
 ('luxe', 'luxe-category',    'Category',             'category-images', 0, 1, 1),
@@ -151,6 +176,7 @@ INSERT OR IGNORE INTO mega_menu_products (menu_slug, product_id, sort_order, is_
 ('women',  'mc-saree-01',   1, 1),
 ('women',  'mc-lehenga-01', 2, 1),
 ('women',  'mc-suit-01',    3, 1),
+('men',    'mc-mens-01',    1, 1),
 ('luxe',   'mc-saree-02',   1, 1),
 ('luxe',   'mc-indo-01',    2, 1),
 ('bridal', 'mc-lehenga-02', 1, 1),
