@@ -381,18 +381,35 @@
         const priceRange = document.getElementById('mcPriceRange');
         const priceLabel = document.getElementById('mcPriceRangeLabel');
         const sortSelect = document.getElementById('mcSortSelect');
+        const saleToggle = document.getElementById('mcSaleOnlyToggle');
         const countEl = document.getElementById('mcResultCount');
         const emptyEl = document.getElementById('mcColEmpty');
         const chipsEl = document.getElementById('mcActiveChips');
+        const browseStrip = document.getElementById('mcBrowseStrip');
+        const navIndex = window.MC_NAV_INDEX || { categories: {}, subcategories: {}, collections: {} };
 
         const params = new URLSearchParams(window.location.search);
         let activeCollection = layout.dataset.initCollection || params.get('collection') || '';
+        let activeSubcategory = layout.dataset.initSubcategory || params.get('subcategory') || '';
+        const initBrowse = layout.dataset.initBrowse || params.get('browse') || '';
+        const initMaxPriceRaw = layout.dataset.initMaxPrice || params.get('max_price') || '';
+        const initMaxPrice = initMaxPriceRaw && !Number.isNaN(Number(initMaxPriceRaw)) ? Number(initMaxPriceRaw) : 0;
+        const initSale = (layout.dataset.initSale || params.get('sale') || '') === '1';
+
+        if (initMaxPrice > 0 && priceRange) {
+            const clamped = Math.max(Number(priceRange.min), Math.min(Number(priceRange.max), initMaxPrice));
+            priceRange.value = String(clamped);
+        }
+        if (initSale && saleToggle) {
+            saleToggle.checked = true;
+        }
 
         // Pre-check checkboxes matching URL parameters
         const initPairs = [
             ['category', layout.dataset.initCategory || params.get('category')],
             ['occasion', layout.dataset.initOccasion || params.get('occasion')],
             ['fabric', layout.dataset.initFabric || params.get('fabric')],
+            ['color', layout.dataset.initColor || params.get('color')],
             ['tag', layout.dataset.initTag || params.get('tag')],
         ];
         initPairs.forEach(([facet, val]) => {
@@ -409,22 +426,124 @@
             sortSelect.value = initSort;
         }
 
+        // Update hero title/subtitle/breadcrumb dynamically for static GitHub Pages URLs
+        const titleEl = document.getElementById('mcColTitle');
+        const subEl = document.getElementById('mcColSub');
+        const crumbEl = document.getElementById('mcColCrumb');
+        function setHeading(title, sub) {
+            if (titleEl && title) titleEl.textContent = title;
+            if (crumbEl && title) crumbEl.textContent = title;
+            if (subEl && sub) subEl.textContent = sub;
+        }
+        const initCatVal = layout.dataset.initCategory || params.get('category') || '';
+        const initOccVal = layout.dataset.initOccasion || params.get('occasion') || '';
+        const initColVal = layout.dataset.initColor || params.get('color') || '';
+        const initFabVal = layout.dataset.initFabric || params.get('fabric') || '';
+        const initTagVal = layout.dataset.initTag || params.get('tag') || '';
+
+        if (activeSubcategory && navIndex.subcategories && navIndex.subcategories[activeSubcategory]) {
+            const meta = navIndex.subcategories[activeSubcategory];
+            setHeading(meta.title, meta.subtitle);
+        } else if (initCatVal && initMaxPrice > 0 && navIndex.categories && navIndex.categories[initCatVal]) {
+            const meta = navIndex.categories[initCatVal];
+            setHeading(`${meta.title} Under $${initMaxPrice}`, `Curated ${meta.title.toLowerCase()} priced thoughtfully at or under $${initMaxPrice}.`);
+        } else if (initCatVal && navIndex.categories && navIndex.categories[initCatVal]) {
+            const meta = navIndex.categories[initCatVal];
+            setHeading(meta.title, meta.subtitle);
+        } else if (initSale) {
+            setHeading('Sale & Discount', 'Limited-time markdowns on selected sarees, lehengas, salwar suits, and festive accessories.');
+        } else if (activeCollection && navIndex.collections && navIndex.collections[activeCollection]) {
+            const meta = navIndex.collections[activeCollection];
+            setHeading(meta.title, meta.subtitle);
+        } else if (initOccVal) {
+            setHeading(`${initOccVal} Edit`, `Curated silhouettes tailored for unforgettable ${initOccVal.toLowerCase()} celebrations.`);
+        } else if (initColVal) {
+            setHeading(`${initColVal} Edit`, `Handpicked ensembles styled in timeless ${initColVal.toLowerCase()} tones.`);
+        } else if (initFabVal) {
+            setHeading(`${initFabVal} Edit`, `Authentic silhouettes crafted in ${initFabVal.toLowerCase()}.`);
+        } else if (initBrowse === 'occasion') {
+            setHeading('Shop by Occasion', 'Select a celebration to discover curated bridal, reception, sangeet, and festive ensembles.');
+        } else if (initBrowse === 'colour') {
+            setHeading('Shop by Colour', 'Explore palettes ranging from heirloom crimson and emerald to luminous ivory gold.');
+        } else if (initBrowse === 'fabric') {
+            setHeading('Shop by Fabric', 'Browse pure Kanjivaram, Banarasi, Chanderi, velvet, georgette, raw silk, and tissue weaves.');
+        } else if (initBrowse === 'budget') {
+            setHeading('Shop by Budget', 'Filter handcrafted Indian couture effortlessly across everyday, festive, and bridal price tiers.');
+        } else if (initTagVal) {
+            setHeading(initTagVal, `Handpicked pieces tagged "${initTagVal}" from our seasonal archive.`);
+        }
+
+        // Render guided quick-browse chips when user picks Shop by Occasion / Colour / Fabric / Budget
+        if (browseStrip && initBrowse) {
+            const isStaticHtml = window.location.pathname.endsWith('.html');
+            const colBase = isStaticHtml ? 'collection.html' : 'collection.php';
+            let label = '';
+            let items = [];
+            if (initBrowse === 'occasion') {
+                label = 'Occasion:';
+                items = Array.from(new Set(CATALOG.map(p => p.occasion))).sort()
+                    .map(v => ({ text: v, href: `${colBase}?occasion=${encodeURIComponent(v)}` }));
+            } else if (initBrowse === 'colour') {
+                label = 'Colour:';
+                const colorMap = new Map();
+                CATALOG.forEach(p => { if (!colorMap.has(p.color)) colorMap.set(p.color, p.color_hex); });
+                items = Array.from(colorMap.entries()).sort((a, b) => a[0].localeCompare(b[0]))
+                    .map(([v, hex]) => ({ text: v, hex, href: `${colBase}?color=${encodeURIComponent(v)}` }));
+            } else if (initBrowse === 'fabric') {
+                label = 'Fabric:';
+                items = Array.from(new Set(CATALOG.map(p => p.fabric))).sort()
+                    .map(v => ({ text: v, href: `${colBase}?fabric=${encodeURIComponent(v)}` }));
+            } else if (initBrowse === 'budget') {
+                label = 'Budget:';
+                items = [
+                    { text: 'Under $199', href: `${colBase}?max_price=199` },
+                    { text: 'Under $250', href: `${colBase}?max_price=250` },
+                    { text: 'Under $400', href: `${colBase}?max_price=400` },
+                    { text: 'Luxury ($400+)', href: `${colBase}?collection=bridal` },
+                    { text: 'Sale & Discount', href: `${colBase}?sale=1` },
+                ];
+            }
+            if (items.length) {
+                browseStrip.hidden = false;
+                browseStrip.innerHTML = `<span class="mc-browse-strip__label">${label}</span>` +
+                    items.map(it => {
+                        const dot = it.hex ? `<span class="mc-browse-dot" style="background:${it.hex}"></span>` : '';
+                        return `<a href="${it.href}" class="mc-browse-pill">${dot}${it.text}</a>`;
+                    }).join('');
+            }
+        }
+
+        function matchesCollection(p, col) {
+            if (!col) return true;
+            if (col === 'new-arrivals') return /new/i.test(p.badge || '');
+            if (col === 'bestsellers') return /bestseller/i.test(p.badge || '') || Number(p.rating) >= 4.9;
+            if (col === 'ready-to-ship') return (p.tags || []).includes('Ready to Ship');
+            return p.collection === col;
+        }
+
         function applyFilters() {
-            const facets = { category: [], occasion: [], fabric: [], tag: [] };
+            const facets = { category: [], occasion: [], fabric: [], color: [], tag: [] };
             document.querySelectorAll('.js-filter-input:checked').forEach(input => {
                 if (facets[input.dataset.facet]) {
                     facets[input.dataset.facet].push(input.value);
                 }
             });
             const maxPrice = priceRange ? Number(priceRange.value) : 9999;
+            const saleOnly = saleToggle ? saleToggle.checked : false;
             if (priceLabel) priceLabel.textContent = 'Up to ' + formatPrice(maxPrice);
 
             let filtered = CATALOG.filter(p => {
-                if (activeCollection && p.collection !== activeCollection) return false;
-                if (facets.category.length && !facets.category.includes(p.category)) return false;
+                if (activeCollection && !matchesCollection(p, activeCollection)) return false;
+                if (activeSubcategory && !(p.subcategories || []).includes(activeSubcategory)) return false;
+                if (facets.category.length) {
+                    const pCats = [p.category, ...(p.alt_categories || [])];
+                    if (!facets.category.some(c => pCats.includes(c))) return false;
+                }
                 if (facets.occasion.length && !facets.occasion.includes(p.occasion)) return false;
                 if (facets.fabric.length && !facets.fabric.includes(p.fabric)) return false;
+                if (facets.color.length && !facets.color.includes(p.color)) return false;
                 if (facets.tag.length && !facets.tag.every(t => (p.tags || []).includes(t))) return false;
+                if (saleOnly && !(p.compare_usd && Number(p.compare_usd) > Number(p.price_usd))) return false;
                 if (p.price_usd > maxPrice) return false;
                 return true;
             });
@@ -449,6 +568,14 @@
             if (chipsEl) {
                 const chipList = [];
                 if (activeCollection) chipList.push(`<span class="mc-chip">Edit: ${activeCollection}</span>`);
+                if (activeSubcategory) {
+                    const subMeta = navIndex.subcategories && navIndex.subcategories[activeSubcategory];
+                    chipList.push(`<span class="mc-chip">${subMeta ? subMeta.title : activeSubcategory}</span>`);
+                }
+                if (saleOnly) chipList.push(`<span class="mc-chip">Sale &amp; Discount</span>`);
+                if (priceRange && Number(priceRange.value) < Number(priceRange.max)) {
+                    chipList.push(`<span class="mc-chip">Under ${formatPrice(maxPrice)}</span>`);
+                }
                 Object.values(facets).flat().forEach(val => chipList.push(`<span class="mc-chip">${val}</span>`));
                 chipsEl.innerHTML = chipList.join('');
             }
@@ -456,13 +583,18 @@
 
         function resetAll() {
             activeCollection = '';
+            activeSubcategory = '';
             document.querySelectorAll('.js-filter-input').forEach(i => { i.checked = false; });
-            if (priceRange) priceRange.value = 900;
+            if (saleToggle) saleToggle.checked = false;
+            if (priceRange) priceRange.value = priceRange.max || 900;
             if (sortSelect) sortSelect.value = 'featured';
+            if (browseStrip) browseStrip.hidden = true;
+            setHeading('All Collections', 'Explore handcrafted sarees, bridal lehengas, Anarkali suits, Indo-Western couture, blouses, dupattas, menswear, and Kundan accessories.');
             applyFilters();
         }
 
         document.querySelectorAll('.js-filter-input').forEach(el => el.addEventListener('change', applyFilters));
+        if (saleToggle) saleToggle.addEventListener('change', applyFilters);
         if (priceRange) priceRange.addEventListener('input', applyFilters);
         if (sortSelect) sortSelect.addEventListener('change', applyFilters);
         document.getElementById('mcClearFilters')?.addEventListener('click', resetAll);

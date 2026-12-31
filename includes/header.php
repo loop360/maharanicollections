@@ -76,31 +76,120 @@ $bodyClass = $bodyClass ?? '';
                         </a>
 
                         <?php if ($hasMega): ?>
-                            <div class="mc-mega">
-                                <div class="mc-container mc-mega__grid">
-                                    <div class="mc-mega__cols">
-                                        <?php foreach ($item['columns'] as $col): ?>
-                                            <div class="mc-mega__col">
-                                                <h4 class="mc-mega__heading"><?= e($col['heading']) ?></h4>
-                                                <ul>
-                                                    <?php foreach ($col['links'] as $link): ?>
-                                                        <li><a href="<?= e($link['url']) ?>"><?= e($link['label']) ?></a></li>
+                            <?php if (($item['layout'] ?? '') === 'women-mega'): ?>
+                                <?php
+                                $groupedCols = [1 => [], 2 => [], 3 => [], 4 => []];
+                                $collectionGroup = null;
+                                foreach ($item['columns'] as $grp) {
+                                    if (($grp['group_type'] ?? 'category') === 'collection') {
+                                        $collectionGroup = $grp;
+                                    } else {
+                                        $ci = (int)($grp['column_index'] ?? 1);
+                                        $ci = max(1, min(4, $ci));
+                                        $groupedCols[$ci][] = $grp;
+                                    }
+                                }
+                                ?>
+                                <div class="mc-mega mc-mega--women">
+                                    <div class="mc-container mc-mega-women__grid">
+                                        <?php for ($ci = 1; $ci <= 4; $ci++): ?>
+                                            <div class="mc-mega-women__col">
+                                                <?php foreach ($groupedCols[$ci] as $grp): ?>
+                                                    <div class="mc-mega__group">
+                                                        <h4 class="mc-mega__heading">
+                                                            <a href="<?= e($grp['url']) ?>"><?= e($grp['heading']) ?></a>
+                                                        </h4>
+                                                        <ul>
+                                                            <?php foreach ($grp['links'] as $link): ?>
+                                                                <li>
+                                                                    <a href="<?= e($link['url']) ?>" class="<?= ($link['badge'] ?? '') === 'value' ? 'mc-mega__link--value' : '' ?>">
+                                                                        <?= e($link['label']) ?>
+                                                                    </a>
+                                                                </li>
+                                                            <?php endforeach; ?>
+                                                        </ul>
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        <?php endfor; ?>
+
+                                        <?php if ($collectionGroup): ?>
+                                            <div class="mc-mega-women__rail">
+                                                <h4 class="mc-mega__heading">
+                                                    <a href="<?= e($collectionGroup['url']) ?>"><?= e($collectionGroup['heading']) ?></a>
+                                                </h4>
+                                                <?php
+                                                $editorialLinks = [];
+                                                $shopByLinks = [];
+                                                foreach ($collectionGroup['links'] as $link) {
+                                                    if (($link['filter_type'] ?? '') === 'browse') {
+                                                        $shopByLinks[] = $link;
+                                                    } else {
+                                                        $editorialLinks[] = $link;
+                                                    }
+                                                }
+                                                ?>
+                                                <ul class="mc-mega__rail-list">
+                                                    <?php foreach ($editorialLinks as $link): ?>
+                                                        <?php $b = $link['badge'] ?? ''; ?>
+                                                        <li>
+                                                            <a href="<?= e($link['url']) ?>" class="<?= $b === 'sale' ? 'mc-mega__link--sale' : '' ?>">
+                                                                <span><?= e($link['label']) ?></span>
+                                                                <?php if ($b === 'new'): ?>
+                                                                    <span class="mc-mega__tag mc-mega__tag--new">New</span>
+                                                                <?php elseif ($b === 'hot'): ?>
+                                                                    <span class="mc-mega__tag mc-mega__tag--hot">Fast</span>
+                                                                <?php elseif ($b === 'sale'): ?>
+                                                                    <span class="mc-mega__tag mc-mega__tag--sale">Sale</span>
+                                                                <?php endif; ?>
+                                                            </a>
+                                                        </li>
                                                     <?php endforeach; ?>
                                                 </ul>
+
+                                                <?php if (!empty($shopByLinks)): ?>
+                                                    <div class="mc-mega__shopby">
+                                                        <p class="mc-mega__sublabel">Quick Browse</p>
+                                                        <div class="mc-mega__chips">
+                                                            <?php foreach ($shopByLinks as $link): ?>
+                                                                <a href="<?= e($link['url']) ?>" class="mc-mega__chip"><?= e(str_replace('Shop by ', '', $link['label'])) ?></a>
+                                                            <?php endforeach; ?>
+                                                        </div>
+                                                    </div>
+                                                <?php endif; ?>
+
+                                                <a href="collection.php" class="mc-mega__all-link">View All Women’s Styles <span>→</span></a>
                                             </div>
-                                        <?php endforeach; ?>
+                                        <?php endif; ?>
                                     </div>
-                                    <a href="<?= e('collection.php?category=' . urlencode($item['slug'])) ?>" class="mc-mega__feature">
-                                        <div class="mc-mega__feature-img">
-                                            <img src="<?= e($item['featured_image']) ?>" alt="<?= e($item['featured_title']) ?>" loading="lazy">
-                                        </div>
-                                        <div class="mc-mega__feature-meta">
-                                            <strong><?= e($item['featured_title']) ?></strong>
-                                            <span><?= e($item['featured_sub']) ?> →</span>
-                                        </div>
-                                    </a>
                                 </div>
-                            </div>
+                            <?php else: ?>
+                                <div class="mc-mega">
+                                    <div class="mc-container mc-mega__grid">
+                                        <div class="mc-mega__cols">
+                                            <?php foreach ($item['columns'] as $col): ?>
+                                                <div class="mc-mega__col">
+                                                    <h4 class="mc-mega__heading"><?= e($col['heading']) ?></h4>
+                                                    <ul>
+                                                        <?php foreach ($col['links'] as $link): ?>
+                                                            <li><a href="<?= e($link['url']) ?>"><?= e($link['label']) ?></a></li>
+                                                        <?php endforeach; ?>
+                                                    </ul>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                        <a href="<?= e('collection.php?category=' . urlencode($item['slug'])) ?>" class="mc-mega__feature">
+                                            <div class="mc-mega__feature-img">
+                                                <img src="<?= e($item['featured_image']) ?>" alt="<?= e($item['featured_title']) ?>" loading="lazy">
+                                            </div>
+                                            <div class="mc-mega__feature-meta">
+                                                <strong><?= e($item['featured_title']) ?></strong>
+                                                <span><?= e($item['featured_sub']) ?> →</span>
+                                            </div>
+                                        </a>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </li>
                 <?php endforeach; ?>
@@ -176,7 +265,25 @@ $bodyClass = $bodyClass ?? '';
     </div>
     <div class="mc-drawer__body">
         <nav class="mc-mobile-nav">
-            <a href="collection.php">WOMEN</a>
+            <details class="mc-mobile-acc" open>
+                <summary class="mc-mobile-acc__summary">WOMEN</summary>
+                <div class="mc-mobile-acc__body">
+                    <a href="collection.php" class="mc-mobile-acc__all">View All Women’s Styles →</a>
+                    <?php foreach ($WOMEN_NAV_GROUPS as $grp): ?>
+                        <details class="mc-mobile-subacc">
+                            <summary class="mc-mobile-subacc__summary"><?= e($grp['heading']) ?></summary>
+                            <div class="mc-mobile-subacc__links">
+                                <a href="<?= e($grp['url']) ?>" class="mc-mobile-subacc__viewall">All <?= e($grp['heading']) ?></a>
+                                <?php foreach ($grp['links'] as $link): ?>
+                                    <a href="<?= e($link['url']) ?>" class="<?= ($link['badge'] ?? '') === 'sale' ? 'mc-mobile-nav__accent' : '' ?>">
+                                        <?= e($link['label']) ?>
+                                    </a>
+                                <?php endforeach; ?>
+                            </div>
+                        </details>
+                    <?php endforeach; ?>
+                </div>
+            </details>
             <a href="collection.php?category=mens">MEN</a>
             <a href="collection.php?collection=aara">LUXE</a>
             <a href="collection.php?collection=bridal">BRIDAL</a>

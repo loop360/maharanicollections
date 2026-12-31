@@ -99,6 +99,7 @@
 
 <script>
     window.MC_CATALOG = <?= json_encode($PRODUCTS, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
+    window.MC_NAV_INDEX = <?= json_encode($NAV_INDEX ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>;
     window.MC_FREE_SHIPPING_USD = <?= (int)FREE_SHIPPING_THRESHOLD_USD ?>;
 </script>
 <script src="assets/js/app.js"></script>

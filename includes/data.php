@@ -4,34 +4,21 @@
  * Mirrors the categories offered by www.maharanicollections.com
  */
 
+require_once __DIR__ . '/db.php';
+
+$WOMEN_NAV_GROUPS = mc_get_women_nav_groups();
+$NAV_INDEX = mc_build_nav_index($WOMEN_NAV_GROUPS);
+
 $NAV_MENU = [
     [
         'label' => 'WOMEN',
         'slug' => 'women',
         'url' => 'collection.php',
+        'layout' => 'women-mega',
         'featured_image' => 'assets/images/prod-saree-kanjivaram.jpg',
         'featured_title' => 'Women’s Heritage Edit',
         'featured_sub' => 'Sarees, Lehengas & Suits',
-        'columns' => [
-            [
-                'heading' => 'Ethnic Staples',
-                'links' => [
-                    ['label' => 'Sarees', 'url' => 'collection.php?category=sarees'],
-                    ['label' => 'Salwar Kameez', 'url' => 'collection.php?category=salwar-suits'],
-                    ['label' => 'Lehengas', 'url' => 'collection.php?category=lehengas'],
-                    ['label' => 'Blouse', 'url' => 'collection.php?category=sarees'],
-                ],
-            ],
-            [
-                'heading' => 'Modern & More',
-                'links' => [
-                    ['label' => 'Indo Western', 'url' => 'collection.php?category=indo-western'],
-                    ['label' => 'Co-Ord Sets', 'url' => 'collection.php?category=cord-sets'],
-                    ['label' => 'Jewellery', 'url' => 'collection.php?category=accessories'],
-                    ['label' => 'Ready to Ship', 'url' => 'collection.php?tag=Ready+to+Ship'],
-                ],
-            ],
-        ],
+        'columns' => $WOMEN_NAV_GROUPS,
     ],
     [
         'label' => 'MEN',
@@ -87,12 +74,13 @@ $SUB_NAV_MENU = [
     ['label' => 'MEN', 'url' => 'collection.php?category=mens', 'badge' => 'dark'],
     ['label' => 'JEWELLERY', 'url' => 'collection.php?category=accessories'],
     ['label' => 'KIDS', 'url' => 'collection.php?collection=navaratri'],
-    ['label' => 'BLOUSE', 'url' => 'collection.php?category=sarees'],
-    ['label' => 'BESTSELLERS', 'url' => 'collection.php?sort=rating'],
-    ['label' => 'NEW', 'url' => 'collection.php?collection=aara'],
-    ['label' => 'WEDDING', 'url' => 'collection.php?occasion=Bridal'],
+    ['label' => 'BLOUSE', 'url' => 'collection.php?category=blouses'],
+    ['label' => 'DUPATTAS', 'url' => 'collection.php?category=dupattas'],
+    ['label' => 'BESTSELLERS', 'url' => 'collection.php?collection=bestsellers'],
+    ['label' => 'NEW', 'url' => 'collection.php?collection=new-arrivals'],
+    ['label' => 'WEDDING', 'url' => 'collection.php?collection=bridal'],
     ['label' => 'COLLECTION', 'url' => 'collection.php'],
-    ['label' => 'SALE', 'url' => 'collection.php?collection=navaratri'],
+    ['label' => 'SALE', 'url' => 'collection.php?sale=1'],
 ];
 
 $HERO_SLIDES = [
@@ -206,6 +194,33 @@ $CATEGORIES = [
     ],
 ];
 
+// Additional database-managed Women category filters shown on collection.php
+$EXTRA_FILTER_CATEGORIES = [
+    [
+        'slug' => 'navratri-chaniya-cholis',
+        'name' => 'Navratri Chaniya Cholis',
+        'subtitle' => 'Vibrant mirror-work chaniya cholis crafted for Garba & nine festive nights.',
+        'count' => 44,
+        'image' => 'assets/images/prod-saree-kanjivaram.jpg',
+    ],
+    [
+        'slug' => 'blouses',
+        'name' => 'Blouses',
+        'subtitle' => 'Bridal, embroidered, velvet, raw silk, sequin & custom stitched saree blouses.',
+        'count' => 62,
+        'image' => 'assets/images/hero-bridal.jpg',
+    ],
+    [
+        'slug' => 'dupattas',
+        'name' => 'Dupattas',
+        'subtitle' => 'Hand-embroidered, silk, organza, Banarasi & designer finishing dupattas.',
+        'count' => 38,
+        'image' => 'assets/images/editorial-craft.jpg',
+    ],
+];
+
+$ALL_FILTER_CATEGORIES = array_merge($CATEGORIES, $EXTRA_FILTER_CATEGORIES);
+
 $PRODUCTS = [
     [
         'id' => 'mc-saree-01',
@@ -213,6 +228,7 @@ $PRODUCTS = [
         'name' => 'Rajkumari Crimson Kanjivaram Silk Saree',
         'category' => 'sarees',
         'category_label' => 'Sarees',
+        'subcategories' => ['traditional-sarees', 'kanjivaram-sarees', 'silk-sarees', 'bridal-sarees', 'sarees-with-stitched-blouse'],
         'collection' => 'aara',
         'fabric' => 'Kanjivaram Silk',
         'occasion' => 'Bridal',
@@ -246,6 +262,7 @@ $PRODUCTS = [
         'name' => 'Noorani Ivory Tissue Pre-Draped Saree',
         'category' => 'sarees',
         'category_label' => 'Sarees',
+        'subcategories' => ['pre-draped-sarees', 'tissue-sarees', 'party-wear-sarees', 'sarees-with-stitched-blouse', 'silk-sarees'],
         'collection' => 'aara',
         'fabric' => 'Tissue Silk',
         'occasion' => 'Reception',
@@ -279,6 +296,7 @@ $PRODUCTS = [
         'name' => 'Zoya Emerald Velvet Zardozi Lehenga',
         'category' => 'lehengas',
         'category_label' => 'Lehengas',
+        'subcategories' => ['bridal-lehengas', 'embroidered-lehengas', 'traditional-lehengas'],
         'collection' => 'bridal',
         'fabric' => 'Micro Velvet',
         'occasion' => 'Bridal',
@@ -312,6 +330,7 @@ $PRODUCTS = [
         'name' => 'Padmavati Maroon Bridal Velvet Lehenga',
         'category' => 'lehengas',
         'category_label' => 'Lehengas',
+        'subcategories' => ['bridal-lehengas', 'traditional-lehengas', 'embroidered-lehengas'],
         'collection' => 'bridal',
         'fabric' => 'Micro Velvet',
         'occasion' => 'Bridal',
@@ -345,6 +364,7 @@ $PRODUCTS = [
         'name' => 'Meher Burgundy Silk Anarkali Suit Set',
         'category' => 'salwar-suits',
         'category_label' => 'Salwar Suits',
+        'subcategories' => ['anarkali-suits', 'plus-size-suits'],
         'collection' => 'aara',
         'fabric' => 'Chanderi Silk',
         'occasion' => 'Festive',
@@ -377,6 +397,7 @@ $PRODUCTS = [
         'name' => 'Aanya Champagne Rose Cape Gown',
         'category' => 'indo-western',
         'category_label' => 'Indo-Western',
+        'subcategories' => ['cape-gowns'],
         'collection' => 'aara',
         'fabric' => 'Georgette',
         'occasion' => 'Reception',
@@ -409,6 +430,7 @@ $PRODUCTS = [
         'name' => 'Saffron Mist Embroidered Co-Ord Set',
         'category' => 'cord-sets',
         'category_label' => 'Co-Ord Sets',
+        'subcategories' => ['co-ord-sets'],
         'collection' => 'navaratri',
         'fabric' => 'Raw Silk',
         'occasion' => 'Festive',
@@ -504,7 +526,9 @@ $PRODUCTS = [
         'sku' => 'MC-NAV-9004',
         'name' => 'Rangoli Mirror-Work Navaratri Chaniya Choli',
         'category' => 'lehengas',
+        'alt_categories' => ['navratri-chaniya-cholis'],
         'category_label' => 'Lehengas',
+        'subcategories' => ['traditional-chaniya-cholis', 'mirror-work', 'embroidered-chaniya-cholis', 'garba-collections', 'traditional-lehengas', 'party-wear-lehengas'],
         'collection' => 'navaratri',
         'fabric' => 'Raw Silk',
         'occasion' => 'Festive',
@@ -537,6 +561,7 @@ $PRODUCTS = [
         'name' => 'Royal Heritage Banarasi Zari Brocade Saree',
         'category' => 'sarees',
         'category_label' => 'Sarees',
+        'subcategories' => ['banarasi-sarees', 'traditional-sarees', 'silk-sarees', 'bridal-sarees'],
         'collection' => 'bridal',
         'fabric' => 'Banarasi Silk',
         'occasion' => 'Bridal',
@@ -570,6 +595,7 @@ $PRODUCTS = [
         'name' => 'Kesar Festive Silk Kurta & Dupatta Ensemble',
         'category' => 'salwar-suits',
         'category_label' => 'Salwar Suits',
+        'subcategories' => ['palazzo-suits', 'simple-kurta-sets'],
         'collection' => 'navaratri',
         'fabric' => 'Tissue Silk',
         'occasion' => 'Sangeet',
@@ -635,8 +661,8 @@ function get_product_by_id(string $id): ?array
 
 function get_category_by_slug(string $slug): ?array
 {
-    global $CATEGORIES;
-    foreach ($CATEGORIES as $cat) {
+    global $ALL_FILTER_CATEGORIES;
+    foreach ($ALL_FILTER_CATEGORIES as $cat) {
         if ($cat['slug'] === $slug) {
             return $cat;
         }

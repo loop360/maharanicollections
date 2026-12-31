@@ -11,6 +11,16 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 $dist = $root . '/dist';
 
+require_once $root . '/includes/db.php';
+// Always rebuild SQLite from schema.sql + seed.sql so static output stays in sync
+$dbFile = mc_db_path();
+if (file_exists($dbFile)) {
+    unlink($dbFile);
+}
+if (!mc_get_db()) {
+    fwrite(STDERR, "Warning: SQLite unavailable; continuing without seeded DB.\n");
+}
+
 require_once $root . '/includes/data.php';
 
 /**
